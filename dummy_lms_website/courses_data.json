@@ -494,6 +494,79 @@
             ]
           }
         ]
+      },
+      {
+        "id": "ch6",
+        "title": "Chapter 6: Wave Mechanics & The Sine Function",
+        "description": "Discover how traveling ocean swells freeze into mathematical sine waves, and derive the wave equation.",
+        "lessons": [
+          {
+            "id": "les_6_1",
+            "title": "Lesson 6.1: From Ocean Swells to Mathematical Sine Waves",
+            "duration": "10 min",
+            "steps": [
+              {
+                "id": "step_6_1_1",
+                "title": "Water in Motion: The Traveling Swell",
+                "stepType": "explore",
+                "sceneUrl": "/scenes/water_waves.json",
+                "waveMode": "animated",
+                "initialState": "default",
+                "controls": true,
+                "caption": "Figure 6.1: Real-Time Water Surface Gravity Wave — Notice how water particles trace local circular orbits rather than traveling across the tank.",
+                "narrative": "Watch ocean swells roll across the surface. While water appears to travel forward across horizons, the fluid molecules themselves do not drift with the wave—they trace local circular orbits. The moving shape is pure energy in transit.",
+                "guidance": "Watch the floating buoy bob and tilt on the swell. Below the surface, notice how orbital particle tracks decay exponentially with depth."
+              },
+              {
+                "id": "step_6_1_2",
+                "title": "Freezing Time: The Mathematical Sine Outline",
+                "stepType": "predict",
+                "sceneUrl": "/scenes/water_waves_frozen.json",
+                "waveMode": "frozen_outline",
+                "initialState": "default",
+                "controls": true,
+                "caption": "Figure 6.2: Frozen Snapshot & Mathematical Sine Curve Alignment",
+                "narrative": "If you take a high-speed photograph and freeze the water wave in time, its physical contour matches an exact mathematical function: the **Sine Wave**:\n\n$$y(x) = A \\sin\\left(\\frac{2\\pi}{\\lambda} x\\right)$$\n\nNotice how the crests and troughs align precisely with the peaks and valleys of the sine curve.",
+                "checkpoint": {
+                  "id": "cp_6_1",
+                  "title": "Spatial Periodicity Challenge",
+                  "prompt": "If the distance between two consecutive wave crests is measured to be 240 px, what fundamental physical property of the wave does this spatial span represent?",
+                  "isGrid2x2": true,
+                  "options": [
+                    { "id": "opt_6a", "label": "Wavelength (λ)", "correct": true },
+                    { "id": "opt_6b", "label": "Wave Amplitude (A)", "correct": false },
+                    { "id": "opt_6c", "label": "Wave Frequency (f)", "correct": false },
+                    { "id": "opt_6d", "label": "Wave Period (T)", "correct": false }
+                  ],
+                  "explanation": "The distance from crest to crest (or trough to trough) is the spatial period of the wave, universally denoted as the **Wavelength (λ)**. The mathematical sine function completes one full cycle ($2\\pi$ radians) across each wavelength span $\\Delta x = \\lambda$."
+                }
+              },
+              {
+                "id": "step_6_1_3",
+                "title": "Wavelength Scrubber: Connecting Math & Motion",
+                "stepType": "predict",
+                "sceneUrl": "/scenes/water_waves_frozen.json",
+                "waveMode": "interactive_scrubber",
+                "hasTeardropSlider": true,
+                "controls": true,
+                "caption": "Figure 6.3: Direct-Axis Wavelength Scrubber — Drag along the axis to stretch the wave.",
+                "narrative": "Drag the precision pointer along the horizontal axis to stretch or compress the wavelength $\\lambda$.\n\nIn wave mechanics, wave speed $v$, frequency $f$, and wavelength $\\lambda$ are bound by the fundamental wave relation:\n\n$$v = f \\cdot \\lambda \\implies f = \\frac{v}{\\lambda}$$",
+                "checkpoint": {
+                  "id": "cp_6_2",
+                  "title": "Frequency-Wavelength Invariance",
+                  "prompt": "If the wave propagation speed v remains constant while wavelength λ doubles, what happens to the wave frequency f?",
+                  "isGrid2x2": false,
+                  "options": [
+                    { "id": "opt_6_inv_a", "label": "Frequency is halved (f = v / 2λ)", "correct": true },
+                    { "id": "opt_6_inv_b", "label": "Frequency doubles (f = 2v / λ)", "correct": false },
+                    { "id": "opt_6_inv_c", "label": "Frequency remains unchanged", "correct": false }
+                  ],
+                  "explanation": "Because wave speed is constant ($v = f \\lambda$), doubling the wavelength $\\lambda$ means crests are spaced twice as far apart. Therefore, exactly half as many crests pass the buoy each second, halving the frequency $f$!"
+                }
+              }
+            ]
+          }
+        ]
       }
     ]
   }

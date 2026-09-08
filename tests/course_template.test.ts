@@ -43,7 +43,8 @@ describe('Course & Scene Template Validation Suite', () => {
       '../scenes/momentum_collision.json',
       '../scenes/optics_lens.json',
       '../scenes/asset_showcase.json',
-      '../scenes/water_waves.json'
+      '../scenes/water_waves.json',
+      '../scenes/water_waves_frozen.json'
     ];
 
     for (const relPath of files) {

@@ -1,0 +1,184 @@
+{
+  "version": "1.0",
+  "id": "water-waves-frozen-sine",
+  "title": "Frozen Water Wave with Sine Curve Outline",
+  "description": "A frozen snapshot of a traveling water swell with a mathematical sine curve outline overlay and wavelength/amplitude measurement indicators.",
+  "dimensions": {
+    "width": 800,
+    "height": 340
+  },
+  "backgroundColor": "transparent",
+  "entities": [
+    {
+      "id": "title",
+      "transform": { "position": [400, 24] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Frozen Water Wave & Mathematical Sine Outline",
+          "fontSize": 19,
+          "fontWeight": "bold",
+          "color": "#38bdf8",
+          "align": "center",
+          "baseline": "middle"
+        }
+      ]
+    },
+    {
+      "id": "equilibrium_line",
+      "transform": { "position": [0, 0] },
+      "primitives": [
+        {
+          "type": "line",
+          "start": [40, 195],
+          "end": [760, 195],
+          "color": "rgba(148, 163, 184, 0.4)",
+          "width": 1.5,
+          "dash": [6, 6]
+        }
+      ]
+    },
+    {
+      "id": "equilibrium_label",
+      "transform": { "position": [48, 182] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Equilibrium Line (y = 0)",
+          "fontSize": 16,
+          "fontWeight": "bold",
+          "color": "#94a3b8",
+          "align": "left",
+          "baseline": "middle"
+        }
+      ]
+    },
+    {
+      "id": "wavelength_bracket",
+      "transform": { "position": [0, 0] },
+      "primitives": [
+        {
+          "type": "line",
+          "start": [180, 120],
+          "end": [420, 120],
+          "color": "#fbbf24",
+          "width": 2
+        },
+        {
+          "type": "line",
+          "start": [180, 114],
+          "end": [180, 126],
+          "color": "#fbbf24",
+          "width": 2
+        },
+        {
+          "type": "line",
+          "start": [420, 114],
+          "end": [420, 126],
+          "color": "#fbbf24",
+          "width": 2
+        }
+      ]
+    },
+    {
+      "id": "wavelength_text",
+      "transform": { "position": [300, 104] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Wavelength λ (Crest-to-Crest)",
+          "fontSize": 17,
+          "fontWeight": "bold",
+          "color": "#fbbf24",
+          "align": "center",
+          "baseline": "middle"
+        }
+      ]
+    },
+    {
+      "id": "amplitude_guide",
+      "transform": { "position": [0, 0] },
+      "primitives": [
+        {
+          "type": "arrow",
+          "start": [420, 195],
+          "end": [420, 155],
+          "color": "#4ade80",
+          "width": 2.5,
+          "headLength": 8
+        }
+      ]
+    },
+    {
+      "id": "amplitude_text",
+      "transform": { "position": [445, 175] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Amplitude (A)",
+          "fontSize": 16,
+          "fontWeight": "bold",
+          "color": "#4ade80",
+          "align": "left",
+          "baseline": "middle"
+        }
+      ]
+    },
+    {
+      "id": "frozen_buoy",
+      "transform": { "position": [180, 150] },
+      "asset": {
+        "model": "cart",
+        "color": "#2563eb",
+        "secondaryColor": "#f59e0b",
+        "scale": 0.85,
+        "label": "Buoy"
+      }
+    },
+    {
+      "id": "crest_callout",
+      "transform": { "position": [180, 134] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Wave Crest",
+          "fontSize": 16,
+          "fontWeight": "bold",
+          "color": "#38bdf8",
+          "align": "center",
+          "baseline": "middle"
+        }
+      ]
+    },
+    {
+      "id": "trough_callout",
+      "transform": { "position": [300, 255] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Wave Trough",
+          "fontSize": 16,
+          "fontWeight": "bold",
+          "color": "#f87171",
+          "align": "center",
+          "baseline": "middle"
+        }
+      ]
+    },
+    {
+      "id": "sine_function_label",
+      "transform": { "position": [400, 310] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Mathematical Contour: y(x) = A · sin(2π / λ · x)",
+          "fontSize": 16,
+          "fontWeight": "bold",
+          "color": "#cbd5e1",
+          "align": "center",
+          "baseline": "middle"
+        }
+      ]
+    }
+  ]
+}

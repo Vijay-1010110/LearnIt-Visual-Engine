@@ -1,4 +1,14 @@
 import { AABB } from '../math/AABB';
+import { MATH_ASSET_MODELS } from './models/math';
+import { CALCULUS_ASSET_MODELS } from './models/calculus';
+import { VECTOR_ASSET_MODELS } from './models/vectors';
+import { MECHANICS_ASSET_MODELS } from './models/classical_mechanics';
+import { SPACE_ASSET_MODELS } from './models/space_astronomy';
+import { WAVES_OPTICS_ASSET_MODELS } from './models/waves_optics';
+import { ELECTROMAGNETISM_ASSET_MODELS } from './models/electromagnetism';
+import { THERMODYNAMICS_ASSET_MODELS } from './models/thermodynamics';
+import { CHEMISTRY_ASSET_MODELS } from './models/chemistry';
+import { QUANTUM_ASSET_MODELS } from './models/quantum';
 
 export interface AssetModelBounds {
   minX: number;
@@ -59,7 +69,7 @@ function applyFill(ctx: CanvasRenderingContext2D, color: string, wireframe: bool
 /**
  * Built-in vector drawing routines for STEM educational models.
  */
-export const BUILT_IN_ASSET_MODELS: AssetModelDefinition[] = [
+export const BASE_ASSET_MODELS: AssetModelDefinition[] = [
   // =========================================================================
   // 1. CAR — Aerodynamic vehicle with wheels, cabin, headlights & taillights
   // =========================================================================
@@ -1006,4 +1016,18 @@ export const BUILT_IN_ASSET_MODELS: AssetModelDefinition[] = [
       ctx.restore();
     }
   }
+];
+
+export const BUILT_IN_ASSET_MODELS: AssetModelDefinition[] = [
+  ...BASE_ASSET_MODELS,
+  ...MATH_ASSET_MODELS,
+  ...CALCULUS_ASSET_MODELS,
+  ...VECTOR_ASSET_MODELS,
+  ...MECHANICS_ASSET_MODELS,
+  ...SPACE_ASSET_MODELS,
+  ...WAVES_OPTICS_ASSET_MODELS,
+  ...ELECTROMAGNETISM_ASSET_MODELS,
+  ...THERMODYNAMICS_ASSET_MODELS,
+  ...CHEMISTRY_ASSET_MODELS,
+  ...QUANTUM_ASSET_MODELS,
 ];

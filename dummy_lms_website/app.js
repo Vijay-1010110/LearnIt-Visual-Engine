@@ -361,6 +361,376 @@ function updateRateOfChangeSimulation(tVal) {
   }
 }
 
+function getCurrentStep() {
+  if (!courseData || !courseData.chapters) return null;
+  const chapter = courseData.chapters[currentChapterIdx];
+  if (!chapter) return null;
+  const lesson = chapter.lessons[currentLessonIdx];
+  if (!lesson) return null;
+  return (lesson.steps || [])[currentStepIdx] || null;
+}
+
+// --- Wave Mechanics Simulation (Chapter 6) ---
+let waveAnimFrameId = null;
+let waveSimTime = 0;
+let waveLastTime = 0;
+let waveWavelength = 240;
+let waveAmplitude = 24;
+const waveWaveSpeed = 192; // px/s -> f = 192 / 240 = 0.8 Hz
+let waveCanvas = null;
+let waveCtx = null;
+
+function stopWaveAnimation() {
+  if (waveAnimFrameId) {
+    cancelAnimationFrame(waveAnimFrameId);
+    waveAnimFrameId = null;
+  }
+}
+
+function drawBuoyAsset(ctx) {
+  // Sleek floating vessel buoy with mast and beacon
+  ctx.beginPath();
+  ctx.moveTo(-16, 0);
+  ctx.lineTo(-12, 11);
+  ctx.lineTo(12, 11);
+  ctx.lineTo(16, 0);
+  ctx.closePath();
+  ctx.fillStyle = '#d97706';
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  // White flotation stripe
+  ctx.beginPath();
+  ctx.rect(-13, 3, 26, 3);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+
+  // Central mast
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, -18);
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Warning beacon light
+  ctx.beginPath();
+  ctx.arc(0, -18, 3.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#f43f5e';
+  ctx.fill();
+}
+
+function drawWaveSimulation(mode, time) {
+  if (!waveCanvas || !waveCtx) return;
+  const ctx = waveCtx;
+  const w = 800;
+  const h = 340;
+
+  ctx.save();
+  ctx.clearRect(0, 0, w, h);
+
+  const k = (2 * Math.PI) / waveWavelength;
+  const omega = 2 * Math.PI * (waveWaveSpeed / waveWavelength);
+  const eqY = 195;
+  const crest1X = 180;
+  const crest2X = crest1X + waveWavelength;
+  const troughX = crest1X + waveWavelength / 2;
+
+  // 1. Shaded Deep Fluid Volume
+  ctx.beginPath();
+  ctx.moveTo(40, 325);
+  ctx.lineTo(40, eqY);
+  for (let x = 40; x <= 760; x += 3) {
+    const tVal = mode === 'animated' ? time : 0;
+    const phase = k * (x - crest1X) - omega * tVal;
+    const y = eqY - waveAmplitude * Math.cos(phase);
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(760, 325);
+  ctx.closePath();
+
+  const fluidGrad = ctx.createLinearGradient(0, eqY - waveAmplitude, 0, 325);
+  fluidGrad.addColorStop(0, 'rgba(14, 165, 233, 0.35)');
+  fluidGrad.addColorStop(0.5, 'rgba(2, 132, 199, 0.18)');
+  fluidGrad.addColorStop(1, 'rgba(15, 23, 42, 0.65)');
+  ctx.fillStyle = fluidGrad;
+  ctx.fill();
+
+  // 2. Equilibrium Reference Line
+  ctx.beginPath();
+  ctx.moveTo(40, eqY);
+  ctx.lineTo(760, eqY);
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 6]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Equilibrium Label
+  ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  ctx.fillStyle = '#94a3b8';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Equilibrium Line (y = 0)', 48, eqY - 14);
+
+  // 3. Water Surface Swell Line
+  ctx.beginPath();
+  for (let x = 40; x <= 760; x += 2) {
+    const tVal = mode === 'animated' ? time : 0;
+    const phase = k * (x - crest1X) - omega * tVal;
+    const y = eqY - waveAmplitude * Math.cos(phase);
+    if (x === 40) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // 4. Mode-specific Overlays
+  if (mode === 'animated') {
+    // Top Title
+    ctx.font = 'bold 19px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillStyle = '#38bdf8';
+    ctx.textAlign = 'center';
+    ctx.fillText('Transverse Wave in Motion: Traveling Ocean Swell', 400, 26);
+
+    // Orbital particles at depth z1 and z2
+    const z1 = 40;
+    const r1 = waveAmplitude * Math.exp(-k * z1 * 0.4);
+    const orb1X = 220;
+    const orb1Y = eqY + z1;
+    const orb1Phase = k * (orb1X - crest1X) - omega * time;
+
+    // Draw orbital path 1
+    ctx.beginPath();
+    ctx.arc(orb1X, orb1Y, r1, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Particle 1 dot
+    const px1 = orb1X - r1 * Math.sin(orb1Phase);
+    const py1 = orb1Y - r1 * Math.cos(orb1Phase);
+    ctx.beginPath();
+    ctx.arc(px1, py1, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fill();
+
+    // Orbital path 2 (deeper, smaller radius)
+    const z2 = 80;
+    const r2 = waveAmplitude * Math.exp(-k * z2 * 0.4);
+    const orb2X = 340;
+    const orb2Y = eqY + z2;
+    const orb2Phase = k * (orb2X - crest1X) - omega * time;
+
+    ctx.beginPath();
+    ctx.arc(orb2X, orb2Y, r2, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    const px2 = orb2X - r2 * Math.sin(orb2Phase);
+    const py2 = orb2Y - r2 * Math.cos(orb2Phase);
+    ctx.beginPath();
+    ctx.arc(px2, py2, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fill();
+
+    // Orbital Labels
+    ctx.font = 'bold 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillStyle = '#38bdf8';
+    ctx.textAlign = 'center';
+    ctx.fillText('Orbital Path r(z)', orb1X, orb1Y + r1 + 18);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('Decays with Depth', orb2X, orb2Y + r2 + 18);
+
+    // Floating Buoy Vessel bobbing at x = 200
+    const buoyX0 = 200;
+    const bPhase = k * (buoyX0 - crest1X) - omega * time;
+    const buoyX = buoyX0 - waveAmplitude * 0.4 * Math.sin(bPhase);
+    const buoyY = eqY - waveAmplitude * Math.cos(bPhase);
+    const bSlope = k * waveAmplitude * Math.sin(bPhase);
+
+    ctx.save();
+    ctx.translate(buoyX, buoyY - 10);
+    ctx.rotate(bSlope * 0.45);
+    drawBuoyAsset(ctx);
+    ctx.restore();
+
+    // Buoy Label
+    ctx.font = 'bold 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillStyle = '#fbbf24';
+    ctx.textAlign = 'center';
+    ctx.fillText('Floating Buoy', buoyX, buoyY - 32);
+
+  } else {
+    // FROZEN MODES: 'frozen_outline' or 'interactive_scrubber'
+    // Title
+    ctx.font = 'bold 19px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillStyle = '#38bdf8';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      mode === 'interactive_scrubber'
+        ? 'Interactive Wavelength Scrubber & Wave Equation'
+        : 'Frozen Water Wave & Mathematical Sine Outline',
+      400, 26
+    );
+
+    // GOLDEN SINE CURVE OUTLINE OVERLAY
+    ctx.save();
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 3.5;
+    ctx.shadowColor = 'rgba(251, 191, 36, 0.7)';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    for (let x = 40; x <= 760; x += 2) {
+      const phase = k * (x - crest1X);
+      const y = eqY - waveAmplitude * Math.cos(phase);
+      if (x === 40) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Floating Buoy perched on Crest 1
+    ctx.save();
+    ctx.translate(crest1X, eqY - waveAmplitude - 10);
+    drawBuoyAsset(ctx);
+    ctx.restore();
+
+    // WAVELENGTH BRACKET (Crest 1 to Crest 2)
+    ctx.beginPath();
+    ctx.moveTo(crest1X, 115);
+    ctx.lineTo(crest2X, 115);
+    // End ticks
+    ctx.moveTo(crest1X, 107); ctx.lineTo(crest1X, 123);
+    ctx.moveTo(crest2X, 107); ctx.lineTo(crest2X, 123);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Wavelength Label
+    ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillStyle = '#fbbf24';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`Wavelength λ = ${Math.round(waveWavelength)} px (Crest-to-Crest)`, (crest1X + crest2X) / 2, 96);
+
+    // AMPLITUDE ARROW (at Crest 2)
+    ctx.beginPath();
+    ctx.moveTo(crest2X, eqY);
+    ctx.lineTo(crest2X, eqY - waveAmplitude);
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Arrowhead
+    ctx.beginPath();
+    ctx.moveTo(crest2X - 5, eqY - waveAmplitude + 6);
+    ctx.lineTo(crest2X, eqY - waveAmplitude);
+    ctx.lineTo(crest2X + 5, eqY - waveAmplitude + 6);
+    ctx.fillStyle = '#4ade80';
+    ctx.fill();
+
+    // Amplitude Label
+    ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillStyle = '#4ade80';
+    ctx.textAlign = 'left';
+    ctx.fillText(`Amplitude A = ${Math.round(waveAmplitude)} px`, crest2X + 12, eqY - waveAmplitude / 2);
+
+    // Crest Callout (above Crest 1)
+    ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillStyle = '#38bdf8';
+    ctx.textAlign = 'center';
+    ctx.fillText('▲ Wave Crest', crest1X, eqY - waveAmplitude - 34);
+
+    // Trough Callout (below Trough)
+    if (troughX < 740) {
+      ctx.fillStyle = '#f87171';
+      ctx.fillText('▼ Wave Trough', troughX, eqY + waveAmplitude + 26);
+    }
+
+    // Mathematical Contour Banner at Bottom
+    ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillStyle = '#cbd5e1';
+    ctx.textAlign = 'center';
+    if (mode === 'interactive_scrubber') {
+      const freq = (waveWaveSpeed / waveWavelength).toFixed(2);
+      ctx.fillText(
+        `Wave Speed v = 192 px/s   |   Frequency f = ${freq} Hz   |   Wavelength λ = ${Math.round(waveWavelength)} px`,
+        400, 316
+      );
+    } else {
+      ctx.fillText(
+        'Mathematical Sine Contour: y(x) = A · sin(2π / λ · x)',
+        400, 316
+      );
+    }
+  }
+
+  ctx.restore();
+}
+
+function updateWaveWavelength(lambdaVal) {
+  waveWavelength = lambdaVal;
+  // Position teardrop pointer under the second crest tick at crest2X (crest1X + lambda)
+  const pct = Math.max(0, Math.min(100, ((lambdaVal - 140) / (320 - 140)) * 100));
+  if (els.axisTeardropPointer) {
+    els.axisTeardropPointer.style.left = `${pct}%`;
+  }
+  if (els.axisRangeInput && parseFloat(els.axisRangeInput.value) !== lambdaVal) {
+    els.axisRangeInput.value = lambdaVal.toString();
+  }
+  drawWaveSimulation('interactive_scrubber', 0);
+}
+
+function setupWaveSimulation(step) {
+  stopWaveAnimation();
+  if (activeVisualInstance) {
+    if (typeof activeVisualInstance.dispose === 'function') activeVisualInstance.dispose();
+    activeVisualInstance = null;
+    activeVisualSceneUrl = null;
+  }
+  els.visualMountStage.innerHTML = '';
+
+  const dpr = window.devicePixelRatio || 1;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'learnhub-wave-canvas';
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  canvas.style.display = 'block';
+  canvas.style.background = 'transparent';
+
+  canvas.width = 800 * dpr;
+  canvas.height = 340 * dpr;
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  waveCanvas = canvas;
+  waveCtx = ctx;
+  els.visualMountStage.appendChild(canvas);
+
+  const mode = step.waveMode || 'animated';
+  if (mode === 'animated') {
+    waveLastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min((now - waveLastTime) / 1000, 0.1);
+      waveLastTime = now;
+      waveSimTime += dt;
+      drawWaveSimulation('animated', waveSimTime);
+      waveAnimFrameId = requestAnimationFrame(loop);
+    }
+    waveAnimFrameId = requestAnimationFrame(loop);
+  } else {
+    drawWaveSimulation(mode, 0);
+  }
+
+  setupInteractiveScrubber(step);
+}
+
 function positionAxisSlider() {
   if (!els.axisSliderContainer) return;
   const canvas = els.visualMountStage ? els.visualMountStage.querySelector('canvas') : null;
@@ -372,14 +742,28 @@ function positionAxisSlider() {
   if (canvasRect.width === 0 || canvasRect.height === 0) return;
 
   const scaleX = canvasRect.width / 800;
-  const scaleY = canvasRect.height / 380;
+  const scaleY = canvasRect.height / 340;
   const fitScale = Math.min(scaleX, scaleY);
   const fitOffsetX = (canvasRect.width - 800 * fitScale) / 2;
-  const fitOffsetY = (canvasRect.height - 380 * fitScale) / 2;
+  const fitOffsetY = (canvasRect.height - 340 * fitScale) / 2;
 
   // Offset of canvas relative to wrapper
   const canvasRelLeft = canvasRect.left - wrapperRect.left;
   const canvasRelTop = canvasRect.top - wrapperRect.top;
+
+  const step = getCurrentStep();
+  if (step && step.waveMode === 'interactive_scrubber') {
+    // Wavelength scrubber: crest 1 is at X = 180, crest 2 goes from 180 + 140 = 320 to 180 + 320 = 500
+    const axisLeft = canvasRelLeft + 320 * fitScale + fitOffsetX;
+    const axisWidth = (500 - 320) * fitScale;
+    const pointerTop = canvasRelTop + 120 * fitScale + fitOffsetY;
+
+    els.axisSliderContainer.style.left = `${Math.round(axisLeft)}px`;
+    els.axisSliderContainer.style.width = `${Math.round(axisWidth)}px`;
+    els.axisSliderContainer.style.top = `${Math.round(pointerTop)}px`;
+    els.axisSliderContainer.style.height = `48px`;
+    return;
+  }
 
   // The x-axis spans from X = 240 to X = 540 in scene coordinates
   const axisLeft = canvasRelLeft + 240 * fitScale + fitOffsetX;
@@ -404,13 +788,19 @@ function getTFromPointerEvent(e) {
   const clickY = e.clientY - rect.top;
 
   const scaleX = rect.width / 800;
-  const scaleY = rect.height / 380;
+  const scaleY = rect.height / 340;
   const fitScale = Math.min(scaleX, scaleY);
   const fitOffsetX = (rect.width - 800 * fitScale) / 2;
-  const fitOffsetY = (rect.height - 380 * fitScale) / 2;
+  const fitOffsetY = (rect.height - 340 * fitScale) / 2;
 
   const sceneX = (clickX - fitOffsetX) / fitScale;
   const sceneY = (clickY - fitOffsetY) / fitScale;
+
+  const step = getCurrentStep();
+  if (step && step.waveMode === 'interactive_scrubber') {
+    const lambda = Math.max(140, Math.min(320, sceneX - 180));
+    return Math.round(lambda / 5) * 5;
+  }
 
   // Active in interactive graph region
   if (sceneX < 200 || sceneX > 580 || sceneY < 30 || sceneY > 380) {
@@ -437,13 +827,33 @@ function setupInteractiveScrubber(step) {
   setTimeout(positionAxisSlider, 60);
   setTimeout(positionAxisSlider, 250);
 
-  if (els.axisRangeInput) {
-    els.axisRangeInput.value = '6';
-    els.axisRangeInput.oninput = (e) => {
-      const tVal = parseFloat(e.target.value);
-      updateRateOfChangeSimulation(tVal);
-      logTelemetry('ENGINE', `Axis teardrop pointer adjusted: t = ${tVal.toFixed(1)}s`);
-    };
+  if (step.waveMode === 'interactive_scrubber') {
+    if (els.axisRangeInput) {
+      els.axisRangeInput.min = '140';
+      els.axisRangeInput.max = '320';
+      els.axisRangeInput.step = '5';
+      els.axisRangeInput.value = waveWavelength.toString();
+      els.axisRangeInput.oninput = (e) => {
+        const val = parseFloat(e.target.value);
+        updateWaveWavelength(val);
+        logTelemetry('ENGINE', `Axis teardrop pointer adjusted: λ = ${val}px`);
+      };
+    }
+    updateWaveWavelength(waveWavelength);
+  } else {
+    if (els.axisRangeInput) {
+      els.axisRangeInput.min = '0';
+      els.axisRangeInput.max = '10';
+      els.axisRangeInput.step = '0.1';
+      els.axisRangeInput.value = '6';
+      els.axisRangeInput.oninput = (e) => {
+        const tVal = parseFloat(e.target.value);
+        updateRateOfChangeSimulation(tVal);
+        logTelemetry('ENGINE', `Axis teardrop pointer adjusted: t = ${tVal.toFixed(1)}s`);
+      };
+    }
+    // Initialize position at t = 6
+    updateRateOfChangeSimulation(6);
   }
 
   // Direct canvas pointer dragging
@@ -451,21 +861,32 @@ function setupInteractiveScrubber(step) {
     els.visualMountStage._pointerAttached = true;
 
     els.visualMountStage.addEventListener('pointerdown', (e) => {
-      if (currentStepIdx !== 2) return;
+      const curStep = getCurrentStep();
+      if (!curStep || (!curStep.hasTeardropSlider && curStep.waveMode !== 'interactive_scrubber')) return;
       const t = getTFromPointerEvent(e);
       if (t !== null) {
         isCanvasDragging = true;
         try { els.visualMountStage.setPointerCapture(e.pointerId); } catch (_) {}
         if (els.axisSliderContainer) els.axisSliderContainer.classList.add('dragging');
-        updateRateOfChangeSimulation(t);
+        if (curStep.waveMode === 'interactive_scrubber') {
+          updateWaveWavelength(t);
+        } else {
+          updateRateOfChangeSimulation(t);
+        }
       }
     });
 
     els.visualMountStage.addEventListener('pointermove', (e) => {
       if (!isCanvasDragging) return;
+      const curStep = getCurrentStep();
+      if (!curStep) return;
       const t = getTFromPointerEvent(e);
       if (t !== null) {
-        updateRateOfChangeSimulation(t);
+        if (curStep.waveMode === 'interactive_scrubber') {
+          updateWaveWavelength(t);
+        } else {
+          updateRateOfChangeSimulation(t);
+        }
       }
     });
 
@@ -480,9 +901,6 @@ function setupInteractiveScrubber(step) {
     els.visualMountStage.addEventListener('pointerup', endDrag);
     els.visualMountStage.addEventListener('pointercancel', endDrag);
   }
-
-  // Initialize position at t = 6
-  updateRateOfChangeSimulation(6);
 }
 
 // --- Calculus Geometric Sliders Binding ---
@@ -621,6 +1039,15 @@ function setupEntityChips(step) {
 
 // --- Visual Mounting & Smart Reuse ---
 async function mountVisualStage(step) {
+  stopWaveAnimation();
+
+  if (step.waveMode) {
+    setupWaveSimulation(step);
+    setupDynamicSliders(step);
+    setupEntityChips(step);
+    return;
+  }
+
   if (activeVisualInstance && activeVisualSceneUrl === step.sceneUrl) {
     if (step.initialState && typeof activeVisualInstance.applyState === 'function') {
       activeVisualInstance.applyState(step.initialState);

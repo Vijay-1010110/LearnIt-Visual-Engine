@@ -15,8 +15,9 @@ describe('AssetLibrary & Asset Primitive', () => {
   });
 
   describe('AssetLibrary Registry & Catalog', () => {
-    it('initializes with all 10 built-in models', () => {
+    it('initializes with at least 100 built-in STEM models across all domains', () => {
       const models = AssetLibrary.list();
+      // Core base models
       expect(models).toContain('car');
       expect(models).toContain('bicycle');
       expect(models).toContain('cart');
@@ -27,7 +28,58 @@ describe('AssetLibrary & Asset Primitive', () => {
       expect(models).toContain('beaker');
       expect(models).toContain('battery');
       expect(models).toContain('telescope');
-      expect(models.length).toBeGreaterThanOrEqual(10);
+
+      // Math & Algebra
+      expect(models).toContain('coordinate_grid');
+      expect(models).toContain('unit_circle');
+      expect(models).toContain('pythagorean_triangle');
+
+      // Calculus
+      expect(models).toContain('tangent_secant');
+      expect(models).toContain('riemann_strip');
+      expect(models).toContain('differential_triangle');
+
+      // Vectors & Linear Algebra
+      expect(models).toContain('basis_2d');
+      expect(models).toContain('basis_3d');
+      expect(models).toContain('cross_product_rh');
+
+      // Classical Mechanics
+      expect(models).toContain('lever_fulcrum');
+      expect(models).toContain('inclined_plane');
+      expect(models).toContain('double_pendulum');
+
+      // Space & Astronomy
+      expect(models).toContain('sun_star');
+      expect(models).toContain('gas_giant');
+      expect(models).toContain('black_hole');
+
+      // Waves & Optics
+      expect(models).toContain('water_wave');
+      expect(models).toContain('sine_wave');
+      expect(models).toContain('convex_lens');
+
+      // Electromagnetism
+      expect(models).toContain('resistor');
+      expect(models).toContain('capacitor');
+      expect(models).toContain('bar_magnet');
+
+      // Thermodynamics
+      expect(models).toContain('piston_chamber');
+      expect(models).toContain('thermometer');
+      expect(models).toContain('carnot_engine');
+
+      // Chemistry
+      expect(models).toContain('erlenmeyer_flask');
+      expect(models).toContain('benzene_ring');
+      expect(models).toContain('water_molecule');
+
+      // Quantum Physics
+      expect(models).toContain('bohr_atom');
+      expect(models).toContain('wave_packet');
+      expect(models).toContain('bloch_sphere');
+
+      expect(models.length).toBeGreaterThanOrEqual(100);
     });
 
     it('resolves model aliases correctly', () => {
@@ -121,6 +173,8 @@ describe('AssetLibrary & Asset Primitive', () => {
         rect: vi.fn(),
         roundRect: vi.fn(),
         strokeRect: vi.fn(),
+        fillRect: vi.fn(),
+        clearRect: vi.fn(),
         stroke: vi.fn(),
         fill: vi.fn(),
         scale: vi.fn(),
@@ -142,24 +196,11 @@ describe('AssetLibrary & Asset Primitive', () => {
       } as unknown as CanvasRenderingContext2D;
     }
 
-    it('draws every built-in model without throwing exceptions', () => {
-      const models = [
-        'car',
-        'bicycle',
-        'cycle',
-        'cart',
-        'toy',
-        'rocket',
-        'pendulum',
-        'pulley',
-        'spring_mass',
-        'spring',
-        'beaker',
-        'battery',
-        'telescope'
-      ];
+    it('draws every single registered built-in model without throwing exceptions', () => {
+      const allModels = AssetLibrary.list();
+      expect(allModels.length).toBeGreaterThanOrEqual(100);
 
-      for (const model of models) {
+      for (const model of allModels) {
         const asset = new Asset({ model, color: '#38bdf8', secondaryColor: '#f59e0b' });
         const mockCtx = createMockCtx();
         expect(() => asset.draw(mockCtx, 1.0)).not.toThrow();

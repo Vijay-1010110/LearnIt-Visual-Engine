@@ -42,7 +42,8 @@ describe('Course & Scene Template Validation Suite', () => {
       '../templates/scene_template.json',
       '../scenes/momentum_collision.json',
       '../scenes/optics_lens.json',
-      '../scenes/asset_showcase.json'
+      '../scenes/asset_showcase.json',
+      '../scenes/water_waves.json'
     ];
 
     for (const relPath of files) {

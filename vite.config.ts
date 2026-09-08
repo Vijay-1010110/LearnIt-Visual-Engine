@@ -18,6 +18,7 @@ export default defineConfig({
         main: resolve(__dirname, 'index.html'),
         examples: resolve(__dirname, 'examples/index.html'),
         pressure_waves: resolve(__dirname, 'examples/pressure_waves.html'),
+        water_waves: resolve(__dirname, 'examples/water_waves.html'),
         math_lab: resolve(__dirname, 'examples/math_lab.html'),
         ml_lab: resolve(__dirname, 'examples/ml_lab.html'),
         scene_viewer: resolve(__dirname, 'examples/scene_viewer.html'),

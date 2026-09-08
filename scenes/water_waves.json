@@ -1,0 +1,207 @@
+{
+  "version": "1.0",
+  "id": "animated-water-waves",
+  "title": "Transverse Water Waves & Orbital Mechanics",
+  "description": "Interactive water surface gravity wave with trochoidal crests, orbital particle paths, and floating buoy.",
+  "dimensions": {
+    "width": 800,
+    "height": 340
+  },
+  "backgroundColor": "transparent",
+  "entities": [
+    {
+      "id": "title",
+      "transform": { "position": [400, 24] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Transverse Water Waves & Stokes Orbital Motion",
+          "fontSize": 19,
+          "fontWeight": "bold",
+          "color": "#38bdf8",
+          "align": "center",
+          "baseline": "middle"
+        }
+      ]
+    },
+    {
+      "id": "equilibrium_guide",
+      "transform": { "position": [0, 0] },
+      "primitives": [
+        {
+          "type": "line",
+          "start": [40, 200],
+          "end": [760, 200],
+          "color": "rgba(148, 163, 184, 0.4)",
+          "width": 1.5,
+          "dash": [6, 6]
+        }
+      ]
+    },
+    {
+      "id": "equilibrium_label",
+      "transform": { "position": [44, 188] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Equilibrium (y = 0)",
+          "fontSize": 16,
+          "fontWeight": "bold",
+          "color": "#94a3b8",
+          "align": "left",
+          "baseline": "middle"
+        }
+      ]
+    },
+    {
+      "id": "water_wave_crest_1",
+      "transform": { "position": [0, 0] },
+      "primitives": [
+        {
+          "type": "line",
+          "start": [200, 130],
+          "end": [440, 130],
+          "color": "#fbbf24",
+          "width": 2
+        },
+        {
+          "type": "line",
+          "start": [200, 124],
+          "end": [200, 136],
+          "color": "#fbbf24",
+          "width": 2
+        },
+        {
+          "type": "line",
+          "start": [440, 124],
+          "end": [440, 136],
+          "color": "#fbbf24",
+          "width": 2
+        }
+      ]
+    },
+    {
+      "id": "wavelength_label",
+      "transform": { "position": [320, 114] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Wavelength λ = 240 px",
+          "fontSize": 17,
+          "fontWeight": "bold",
+          "color": "#fbbf24",
+          "align": "center",
+          "baseline": "middle"
+        }
+      ]
+    },
+    {
+      "id": "amplitude_marker",
+      "transform": { "position": [0, 0] },
+      "primitives": [
+        {
+          "type": "arrow",
+          "start": [440, 200],
+          "end": [440, 160],
+          "color": "#4ade80",
+          "width": 2,
+          "headLength": 8
+        }
+      ]
+    },
+    {
+      "id": "amplitude_label",
+      "transform": { "position": [465, 180] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Amplitude A",
+          "fontSize": 16,
+          "fontWeight": "bold",
+          "color": "#4ade80",
+          "align": "left",
+          "baseline": "middle"
+        }
+      ]
+    },
+    {
+      "id": "floating_cart_buoy",
+      "transform": { "position": [200, 155] },
+      "asset": {
+        "model": "cart",
+        "color": "#2563eb",
+        "secondaryColor": "#f59e0b",
+        "scale": 0.85,
+        "label": "Buoy"
+      }
+    },
+    {
+      "id": "orbital_particle_1",
+      "transform": { "position": [200, 240] },
+      "primitives": [
+        {
+          "type": "circle",
+          "radius": 22,
+          "fill": null,
+          "stroke": "rgba(56, 189, 248, 0.3)",
+          "strokeWidth": 1.5
+        },
+        {
+          "type": "circle",
+          "radius": 4,
+          "fill": "#38bdf8",
+          "stroke": null
+        }
+      ]
+    },
+    {
+      "id": "orbital_label_1",
+      "transform": { "position": [200, 275] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Orbital Path r(z)",
+          "fontSize": 16,
+          "fontWeight": "bold",
+          "color": "#38bdf8",
+          "align": "center",
+          "baseline": "middle"
+        }
+      ]
+    },
+    {
+      "id": "deep_orbital_particle",
+      "transform": { "position": [320, 260] },
+      "primitives": [
+        {
+          "type": "circle",
+          "radius": 12,
+          "fill": null,
+          "stroke": "rgba(148, 163, 184, 0.25)",
+          "strokeWidth": 1.2
+        },
+        {
+          "type": "circle",
+          "radius": 3.5,
+          "fill": "#94a3b8",
+          "stroke": null
+        }
+      ]
+    },
+    {
+      "id": "decay_label",
+      "transform": { "position": [320, 285] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Decay with Depth",
+          "fontSize": 16,
+          "fontWeight": "bold",
+          "color": "#94a3b8",
+          "align": "center",
+          "baseline": "middle"
+        }
+      ]
+    }
+  ]
+}

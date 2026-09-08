@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnItVisualEngine - Animated Water Waves & Orbital Physics</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #080c14;
+      color: #f1f5f9;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .brand .badge {
+      font-size: 0.7rem;
+      background: #0284c7;
+      color: #f0f9ff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+    .nav-links a {
+      color: #94a3b8;
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+    .nav-links a:hover {
+      color: #f8fafc;
+      border-color: #334155;
+    }
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    button {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    button:hover {
+      background: #334155;
+      border-color: #475569;
+    }
+    button.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    button.primary:hover {
+      background: #0369a1;
+    }
+    .main-workspace {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+    .canvas-viewport {
+      flex: 1;
+      position: relative;
+      background: radial-gradient(circle at 50% 20%, #0d1e3a 0%, #080c14 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .inspector-panel {
+      width: 330px;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border-left: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      z-index: 10;
+    }
+    .panel-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid #1e293b;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .panel-content {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+    .control-title {
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .control-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+      height: 4px;
+      border-radius: 2px;
+      background: #334155;
+      outline: none;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    .toggle-row input[type="checkbox"] {
+      accent-color: #38bdf8;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    .info-card {
+      background: rgba(56, 189, 248, 0.05);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #94a3b8;
+    }
+    .info-card strong {
+      color: #38bdf8;
+    }
+  </style>
+  <script type="module" crossorigin src="/assets/water_waves-DS_i2zlk.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>LearnIt Visual Engine</h1>
+      <span class="badge">Fluid Dynamics Lab</span>
+    </div>
+    <div class="nav-links">
+      <a href="../dummy_lms_website/index.html">LearnHub LMS</a>
+      <a href="pressure_waves.html">Pressure Waves</a>
+      <a href="math_lab.html">Math Lab</a>
+      <a href="scene_viewer.html">Scene Viewer</a>
+    </div>
+    <div class="controls-bar">
+      <button id="btn-play" class="primary">⏸ Pause</button>
+      <button id="btn-reset">↺ Reset</button>
+    </div>
+  </header>
+
+  <div class="main-workspace">
+    <div class="canvas-viewport">
+      <canvas id="stage"></canvas>
+    </div>
+
+    <div class="inspector-panel">
+      <div class="panel-header">
+        <span>Water Wave Parameters</span>
+        <span id="hud-fps" style="font-size: 0.75rem; color: #10b981;">60 FPS</span>
+      </div>
+
+      <div class="panel-content">
+        <!-- Amplitude Slider -->
+        <div class="control-group">
+          <div class="control-header">
+            <span class="control-title">Wave Amplitude (A)</span>
+            <span class="control-val" id="val-amp">24 px</span>
+          </div>
+          <input type="range" id="slider-amp" min="6" max="44" step="1" value="24" />
+        </div>
+
+        <!-- Wavelength Slider -->
+        <div class="control-group">
+          <div class="control-header">
+            <span class="control-title">Wavelength (λ)</span>
+            <span class="control-val" id="val-wavelength">180 px</span>
+          </div>
+          <input type="range" id="slider-wavelength" min="90" max="320" step="5" value="180" />
+        </div>
+
+        <!-- Frequency Slider -->
+        <div class="control-group">
+          <div class="control-header">
+            <span class="control-title">Wave Frequency (f)</span>
+            <span class="control-val" id="val-freq">0.8 Hz</span>
+          </div>
+          <input type="range" id="slider-freq" min="0.2" max="2.0" step="0.1" value="0.8" />
+        </div>
+
+        <!-- Water Depth Slider -->
+        <div class="control-group">
+          <div class="control-header">
+            <span class="control-title">Equilibrium Depth (h)</span>
+            <span class="control-val" id="val-depth">240 px</span>
+          </div>
+          <input type="range" id="slider-depth" min="150" max="340" step="5" value="240" />
+        </div>
+
+        <!-- Toggles -->
+        <div class="control-group" style="border-top: 1px solid #1e293b; padding-top: 12px;">
+          <div class="toggle-row">
+            <span>Show Orbital Particle Grid</span>
+            <input type="checkbox" id="check-orbitals" checked />
+          </div>
+          <div class="toggle-row">
+            <span>Gerstner / Sharp Crests</span>
+            <input type="checkbox" id="check-gerstner" checked />
+          </div>
+          <div class="toggle-row">
+            <span>Show Floating Buoy Vessel</span>
+            <input type="checkbox" id="check-buoy" checked />
+          </div>
+          <div class="toggle-row">
+            <span>Sunlight Caustic Beams</span>
+            <input type="checkbox" id="check-caustics" checked />
+          </div>
+        </div>
+
+        <!-- Pedagogical Explainer Card -->
+        <div class="info-card">
+          <strong>Stokes & Gerstner Gravity Waves:</strong><br/>
+          In real water waves, fluid particles do not simply move up and down. They trace <strong>closed circular orbits</strong> whose radii decay exponentially with depth:
+          <div style="font-family: monospace; color: #cbd5e1; margin-top: 4px; font-size: 0.72rem;">
+            r(z) = A · e^(2π z / λ)
+          </div>
+          At the seabed or deep water, orbital motion ceases completely.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

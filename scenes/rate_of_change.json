@@ -1,0 +1,303 @@
+{
+  "version": "1.0",
+  "id": "rate_of_change",
+  "title": "Rate of Change: Water in a Bottle",
+  "description": "Interactive modeling of linear volume growth v(t) = 50t and water level accumulation.",
+  "dimensions": {
+    "width": 800,
+    "height": 380
+  },
+  "backgroundColor": "transparent",
+  "entities": [
+    {
+      "id": "axes_lines",
+      "primitives": [
+        { "type": "line", "start": [240, 310], "end": [570, 310], "color": "#94a3b8", "width": 2 },
+        { "type": "line", "start": [562, 305], "end": [572, 310], "color": "#94a3b8", "width": 2 },
+        { "type": "line", "start": [562, 315], "end": [572, 310], "color": "#94a3b8", "width": 2 },
+        { "type": "line", "start": [240, 310], "end": [240, 35], "color": "#94a3b8", "width": 2 },
+        { "type": "line", "start": [235, 43], "end": [240, 35], "color": "#94a3b8", "width": 2 },
+        { "type": "line", "start": [245, 43], "end": [240, 35], "color": "#94a3b8", "width": 2 },
+        { "type": "line", "start": [234, 310], "end": [240, 310], "color": "#94a3b8", "width": 1.5 },
+        { "type": "line", "start": [234, 258], "end": [240, 258], "color": "#94a3b8", "width": 1.5 },
+        { "type": "line", "start": [234, 206], "end": [240, 206], "color": "#94a3b8", "width": 1.5 },
+        { "type": "line", "start": [234, 154], "end": [240, 154], "color": "#94a3b8", "width": 1.5 },
+        { "type": "line", "start": [234, 102], "end": [240, 102], "color": "#94a3b8", "width": 1.5 },
+        { "type": "line", "start": [234, 50], "end": [240, 50], "color": "#94a3b8", "width": 1.5 },
+        { "type": "line", "start": [390, 310], "end": [390, 316], "color": "#94a3b8", "width": 1.5 },
+        { "type": "line", "start": [540, 310], "end": [540, 316], "color": "#94a3b8", "width": 1.5 }
+      ]
+    },
+    {
+      "id": "label_axis_t",
+      "transform": { "position": [584, 310] },
+      "primitives": [
+        { "type": "text", "text": "t", "fontSize": 18, "fontWeight": "700", "color": "#ffffff", "align": "left", "baseline": "middle" }
+      ]
+    },
+    {
+      "id": "label_axis_v",
+      "transform": { "position": [240, 24] },
+      "primitives": [
+        { "type": "text", "text": "v", "fontSize": 18, "fontWeight": "700", "color": "#ffffff", "align": "center", "baseline": "bottom" }
+      ]
+    },
+    {
+      "id": "label_v_0",
+      "transform": { "position": [226, 310] },
+      "primitives": [
+        { "type": "text", "text": "0", "fontSize": 13, "fontWeight": "600", "color": "#94a3b8", "align": "right", "baseline": "middle" }
+      ]
+    },
+    {
+      "id": "label_v_100",
+      "transform": { "position": [226, 258] },
+      "primitives": [
+        { "type": "text", "text": "100", "fontSize": 13, "fontWeight": "600", "color": "#94a3b8", "align": "right", "baseline": "middle" }
+      ]
+    },
+    {
+      "id": "label_v_200",
+      "transform": { "position": [226, 206] },
+      "primitives": [
+        { "type": "text", "text": "200", "fontSize": 13, "fontWeight": "600", "color": "#94a3b8", "align": "right", "baseline": "middle" }
+      ]
+    },
+    {
+      "id": "label_v_300",
+      "transform": { "position": [226, 154] },
+      "primitives": [
+        { "type": "text", "text": "300", "fontSize": 13, "fontWeight": "600", "color": "#94a3b8", "align": "right", "baseline": "middle" }
+      ]
+    },
+    {
+      "id": "label_v_400",
+      "transform": { "position": [226, 102] },
+      "primitives": [
+        { "type": "text", "text": "400", "fontSize": 13, "fontWeight": "600", "color": "#94a3b8", "align": "right", "baseline": "middle" }
+      ]
+    },
+    {
+      "id": "label_v_500",
+      "transform": { "position": [226, 50] },
+      "primitives": [
+        { "type": "text", "text": "500", "fontSize": 13, "fontWeight": "600", "color": "#94a3b8", "align": "right", "baseline": "middle" }
+      ]
+    },
+    {
+      "id": "label_t_5",
+      "transform": { "position": [390, 326] },
+      "primitives": [
+        { "type": "text", "text": "5", "fontSize": 14, "fontWeight": "600", "color": "#94a3b8", "align": "center", "baseline": "top" }
+      ]
+    },
+    {
+      "id": "label_t_10",
+      "transform": { "position": [540, 326] },
+      "primitives": [
+        { "type": "text", "text": "10", "fontSize": 14, "fontWeight": "600", "color": "#94a3b8", "align": "center", "baseline": "top" }
+      ]
+    },
+    {
+      "id": "graph_line",
+      "primitives": [
+        {
+          "type": "line",
+          "start": [240, 310],
+          "end": [540, 50],
+          "color": "#38bdf8",
+          "width": 3
+        }
+      ]
+    },
+    {
+      "id": "projection_lines",
+      "primitives": [
+        { "type": "line", "start": [480, 102], "end": [480, 310], "color": "#64748b", "width": 1.5, "dash": [4, 4] },
+        { "type": "line", "start": [240, 102], "end": [480, 102], "color": "#64748b", "width": 1.5, "dash": [4, 4] }
+      ]
+    },
+    {
+      "id": "data_point",
+      "transform": { "position": [480, 102] },
+      "primitives": [
+        {
+          "type": "circle",
+          "radius": 7,
+          "fill": "#38bdf8",
+          "stroke": "#ffffff",
+          "strokeWidth": 2.5
+        }
+      ]
+    },
+    {
+      "id": "bottle_station",
+      "transform": { "position": [660, 200] },
+      "primitives": [
+        {
+          "type": "rectangle",
+          "width": 64,
+          "height": 12,
+          "fill": "#334155",
+          "stroke": "#475569",
+          "strokeWidth": 1.5,
+          "cornerRadius": 3,
+          "anchor": [0.5, 0.5]
+        }
+      ]
+    },
+    {
+      "id": "dispenser_nozzle",
+      "transform": { "position": [660, 85] },
+      "primitives": [
+        {
+          "type": "rectangle",
+          "width": 58,
+          "height": 10,
+          "fill": "#475569",
+          "cornerRadius": 2,
+          "anchor": [0.5, 0.5]
+        },
+        {
+          "type": "rectangle",
+          "width": 14,
+          "height": 16,
+          "fill": "#64748b",
+          "anchor": [0.5, 0]
+        },
+        {
+          "type": "line",
+          "start": [0, 16],
+          "end": [0, 75],
+          "color": "#38bdf8",
+          "width": 3
+        }
+      ]
+    },
+    {
+      "id": "bottle_body",
+      "transform": { "position": [660, 215] },
+      "primitives": [
+        {
+          "type": "rectangle",
+          "width": 56,
+          "height": 150,
+          "fill": "rgba(30, 41, 59, 0.5)",
+          "stroke": "#64748b",
+          "strokeWidth": 2,
+          "cornerRadius": 10,
+          "anchor": [0.5, 0.5]
+        },
+        {
+          "type": "rectangle",
+          "width": 24,
+          "height": 20,
+          "fill": "transparent",
+          "stroke": "#64748b",
+          "strokeWidth": 2,
+          "anchor": [0.5, 1]
+        }
+      ]
+    },
+    {
+      "id": "bottle_water",
+      "transform": { "position": [660, 285] },
+      "primitives": [
+        {
+          "type": "rectangle",
+          "width": 50,
+          "height": 115,
+          "fill": "#38bdf8",
+          "cornerRadius": 6,
+          "anchor": [0.5, 1]
+        }
+      ]
+    },
+    {
+      "id": "bottle_graduations",
+      "transform": { "position": [638, 215] },
+      "primitives": [
+        { "type": "line", "start": [0, 45], "end": [8, 45], "color": "#64748b", "width": 1.5 },
+        { "type": "line", "start": [0, 15], "end": [8, 15], "color": "#64748b", "width": 1.5 },
+        { "type": "line", "start": [0, -15], "end": [8, -15], "color": "#64748b", "width": 1.5 },
+        { "type": "line", "start": [0, -45], "end": [8, -45], "color": "#64748b", "width": 1.5 }
+      ]
+    }
+  ],
+  "states": {
+    "default": {
+      "name": "t = 8 (v = 400 ml)",
+      "description": "At t = 8 seconds, water volume is 400 ml",
+      "overrides": {
+        "bottle_station": { "opacity": 1 },
+        "dispenser_nozzle": { "opacity": 1 },
+        "bottle_body": { "opacity": 1 },
+        "bottle_water": {
+          "opacity": 1,
+          "primitives": [
+            { "type": "rectangle", "width": 50, "height": 115, "fill": "#38bdf8", "cornerRadius": 6, "anchor": [0.5, 1] }
+          ]
+        },
+        "bottle_graduations": { "opacity": 1 },
+        "graph_line": {
+          "primitives": [
+            { "type": "line", "start": [240, 310], "end": [540, 50], "color": "#38bdf8", "width": 3 }
+          ]
+        },
+        "data_point": { "transform": { "position": [480, 102] } },
+        "projection_lines": {
+          "primitives": [
+            { "type": "line", "start": [480, 102], "end": [480, 310], "color": "#64748b", "width": 1.5, "dash": [4, 4] },
+            { "type": "line", "start": [240, 102], "end": [480, 102], "color": "#64748b", "width": 1.5, "dash": [4, 4] }
+          ]
+        }
+      }
+    },
+    "graph_only": {
+      "name": "Graph Only",
+      "description": "Coordinate function view without bottle apparatus",
+      "overrides": {
+        "bottle_station": { "opacity": 0 },
+        "dispenser_nozzle": { "opacity": 0 },
+        "bottle_body": { "opacity": 0 },
+        "bottle_water": { "opacity": 0 },
+        "bottle_graduations": { "opacity": 0 },
+        "graph_line": {
+          "primitives": [
+            { "type": "line", "start": [240, 310], "end": [540, 50], "color": "#38bdf8", "width": 3 }
+          ]
+        },
+        "projection_lines": {
+          "primitives": [
+            { "type": "line", "start": [480, 102], "end": [480, 310], "color": "#64748b", "width": 1.5, "dash": [4, 4] },
+            { "type": "line", "start": [240, 102], "end": [480, 102], "color": "#64748b", "width": 1.5, "dash": [4, 4] }
+          ]
+        },
+        "data_point": { "transform": { "position": [480, 102] } }
+      }
+    },
+    "interactive_drag": {
+      "name": "Draggable t = 6 (v = 240)",
+      "description": "Draggable point at t = 6 with coordinate readouts",
+      "overrides": {
+        "bottle_station": { "opacity": 0 },
+        "dispenser_nozzle": { "opacity": 0 },
+        "bottle_body": { "opacity": 0 },
+        "bottle_water": { "opacity": 0 },
+        "bottle_graduations": { "opacity": 0 },
+        "graph_line": {
+          "primitives": [
+            { "type": "line", "start": [240, 310], "end": [570, 81.2], "color": "#38bdf8", "width": 3 }
+          ]
+        },
+        "projection_lines": {
+          "primitives": [
+            { "type": "line", "start": [420, 185.2], "end": [420, 310], "color": "#64748b", "width": 1.5, "dash": [4, 4] },
+            { "type": "line", "start": [240, 185.2], "end": [420, 185.2], "color": "#64748b", "width": 1.5, "dash": [4, 4] }
+          ]
+        },
+        "data_point": { "transform": { "position": [420, 185.2] } }
+      }
+    }
+  }
+}

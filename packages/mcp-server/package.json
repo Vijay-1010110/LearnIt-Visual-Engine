@@ -1,0 +1,12 @@
+{
+  "name": "learnit-mcp-server",
+  "version": "0.1.0",
+  "description": "Model Context Protocol server for LearnItVisualEngine",
+  "type": "module",
+  "bin": {
+    "learnit-mcp": "./dist/index.js"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts"
+  }
+}

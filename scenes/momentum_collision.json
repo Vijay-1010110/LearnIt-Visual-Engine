@@ -1,0 +1,293 @@
+{
+  "version": "1.0",
+  "id": "momentum_collision",
+  "title": "Conservation of Linear Momentum: 1D Elastic Collision",
+  "description": "Demonstrates momentum invariance: when identical pucks collide elastically, kinetic energy and velocity are completely transferred.",
+  "dimensions": {
+    "width": 800,
+    "height": 320
+  },
+  "backgroundColor": "transparent",
+  "entities": [
+    {
+      "id": "air_track",
+      "primitives": [
+        {
+          "type": "line",
+          "start": [40, 180],
+          "end": [760, 180],
+          "color": "#475569",
+          "width": 2,
+          "dash": [8, 4]
+        },
+        {
+          "type": "line",
+          "start": [120, 172],
+          "end": [120, 188],
+          "color": "#64748b",
+          "width": 2
+        },
+        {
+          "type": "line",
+          "start": [260, 172],
+          "end": [260, 188],
+          "color": "#64748b",
+          "width": 2
+        },
+        {
+          "type": "line",
+          "start": [400, 170],
+          "end": [400, 190],
+          "color": "#f59e0b",
+          "width": 2.5
+        },
+        {
+          "type": "line",
+          "start": [540, 172],
+          "end": [540, 188],
+          "color": "#64748b",
+          "width": 2
+        },
+        {
+          "type": "line",
+          "start": [680, 172],
+          "end": [680, 188],
+          "color": "#64748b",
+          "width": 2
+        }
+      ]
+    },
+    {
+      "id": "label_title",
+      "transform": { "position": [400, 22] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Elastic Collision on Frictionless Track",
+          "fontSize": 20,
+          "fontWeight": "700",
+          "color": "#38bdf8",
+          "align": "center",
+          "baseline": "middle"
+        }
+      ]
+    },
+    {
+      "id": "label_pos_0",
+      "transform": { "position": [120, 204] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "0 m",
+          "fontSize": 16,
+          "fontWeight": "700",
+          "color": "#cbd5e1",
+          "align": "center",
+          "baseline": "top"
+        }
+      ]
+    },
+    {
+      "id": "label_pos_mid",
+      "transform": { "position": [400, 204] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "1.0 m (Impact)",
+          "fontSize": 16,
+          "fontWeight": "700",
+          "color": "#fbbf24",
+          "align": "center",
+          "baseline": "top"
+        }
+      ]
+    },
+    {
+      "id": "label_pos_end",
+      "transform": { "position": [680, 204] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "2.0 m",
+          "fontSize": 16,
+          "fontWeight": "700",
+          "color": "#cbd5e1",
+          "align": "center",
+          "baseline": "top"
+        }
+      ]
+    },
+    {
+      "id": "puck_1",
+      "transform": { "position": [240, 138] },
+      "primitives": [
+        {
+          "type": "rectangle",
+          "width": 84,
+          "height": 52,
+          "cornerRadius": 10,
+          "fill": "rgba(74, 222, 128, 0.25)",
+          "stroke": "#4ade80",
+          "strokeWidth": 2.5,
+          "anchor": [0.5, 0.5]
+        }
+      ]
+    },
+    {
+      "id": "label_puck_1",
+      "transform": { "position": [240, 95] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Puck 1 (m₁ = 2 kg)",
+          "fontSize": 18,
+          "fontWeight": "700",
+          "color": "#4ade80",
+          "align": "center",
+          "baseline": "bottom"
+        }
+      ]
+    },
+    {
+      "id": "vel_vector_1",
+      "primitives": [
+        {
+          "type": "arrow",
+          "start": [284, 138],
+          "end": [384, 138],
+          "color": "#38bdf8",
+          "width": 3.5,
+          "headLength": 12
+        }
+      ]
+    },
+    {
+      "id": "label_vel_1",
+      "transform": { "position": [334, 118] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "v₁ = +4 m/s",
+          "fontSize": 16,
+          "fontWeight": "700",
+          "color": "#38bdf8",
+          "align": "center",
+          "baseline": "bottom"
+        }
+      ]
+    },
+    {
+      "id": "puck_2",
+      "transform": { "position": [540, 138] },
+      "primitives": [
+        {
+          "type": "rectangle",
+          "width": 84,
+          "height": 52,
+          "cornerRadius": 10,
+          "fill": "rgba(248, 113, 113, 0.25)",
+          "stroke": "#f87171",
+          "strokeWidth": 2.5,
+          "anchor": [0.5, 0.5]
+        }
+      ]
+    },
+    {
+      "id": "label_puck_2",
+      "transform": { "position": [540, 95] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Puck 2 (m₂ = 2 kg)",
+          "fontSize": 18,
+          "fontWeight": "700",
+          "color": "#f87171",
+          "align": "center",
+          "baseline": "bottom"
+        }
+      ]
+    },
+    {
+      "id": "label_vel_2",
+      "transform": { "position": [540, 138] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "v₂ = 0 (Rest)",
+          "fontSize": 16,
+          "fontWeight": "700",
+          "color": "#fca5a5",
+          "align": "center",
+          "baseline": "middle"
+        }
+      ]
+    },
+    {
+      "id": "center_of_mass",
+      "transform": { "position": [390, 180] },
+      "primitives": [
+        {
+          "type": "circle",
+          "radius": 6,
+          "fill": "#fbbf24",
+          "stroke": "#ffffff",
+          "strokeWidth": 1.5
+        }
+      ]
+    },
+    {
+      "id": "label_com",
+      "transform": { "position": [390, 240] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "CM (v_cm = +2 m/s)",
+          "fontSize": 16,
+          "fontWeight": "700",
+          "color": "#fbbf24",
+          "align": "center",
+          "baseline": "top"
+        }
+      ]
+    }
+  ],
+  "states": {
+    "default": {
+      "name": "Pre-Collision State",
+      "overrides": {
+        "puck_1": { "transform": { "position": [240, 138] }, "opacity": 1.0 },
+        "label_puck_1": { "transform": { "position": [240, 95] }, "opacity": 1.0 },
+        "vel_vector_1": { "opacity": 1.0 },
+        "label_vel_1": { "opacity": 1.0 },
+        "puck_2": { "transform": { "position": [540, 138] }, "opacity": 1.0 },
+        "label_puck_2": { "transform": { "position": [540, 95] }, "opacity": 1.0 },
+        "label_vel_2": { "opacity": 1.0 },
+        "center_of_mass": { "opacity": 1.0 },
+        "label_com": { "opacity": 1.0 }
+      }
+    },
+    "post_collision": {
+      "name": "Post-Collision State",
+      "overrides": {
+        "puck_1": { "transform": { "position": [380, 138] }, "opacity": 0.8 },
+        "label_puck_1": { "transform": { "position": [380, 95] }, "opacity": 0.8 },
+        "vel_vector_1": { "opacity": 0.0 },
+        "label_vel_1": { "opacity": 0.0 },
+        "puck_2": { "transform": { "position": [620, 138] }, "opacity": 1.0 },
+        "label_puck_2": { "transform": { "position": [620, 95] }, "opacity": 1.0 },
+        "label_vel_2": { "opacity": 0.0 }
+      }
+    },
+    "focus_com": {
+      "name": "Center of Mass Invariance",
+      "overrides": {
+        "puck_1": { "opacity": 0.35 },
+        "puck_2": { "opacity": 0.35 },
+        "label_puck_1": { "opacity": 0.35 },
+        "label_puck_2": { "opacity": 0.35 },
+        "center_of_mass": { "opacity": 1.0 },
+        "label_com": { "opacity": 1.0 }
+      }
+    }
+  }
+}

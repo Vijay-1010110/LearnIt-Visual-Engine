@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnHub — Interactive Visual STEM Learning</title>
+  <!-- KaTeX for formula rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossOrigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossOrigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossOrigin="anonymous"></script>
+
+  <!-- LearnHub Inspired Stylesheet -->
+
+  <!-- LearnIt Visual Engine Standalone UMD Bundle -->
+  <script src="/dist/learnit.umd.cjs"></script>
+  <script type="module" crossorigin src="/assets/dummy_lms-CWdIZhXU.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/VisualScene-Dc1KiP8C.js">
+  <link rel="modulepreload" crossorigin href="/assets/WebComponents-B2k-9ex-.js">
+  <link rel="stylesheet" crossorigin href="/assets/dummy_lms-dKWcwPt2.css">
+</head>
+<body class="learnhub-theme">
+
+  <!-- Top Navigation: Brand, Topics, Segmented Stepper, Utilities -->
+  <header class="learnhub-topbar">
+    <div class="topbar-left">
+      <div class="brand-logo" title="LearnHub Visual Engine">
+        <span class="brand-glyph">✦</span>
+        <span class="brand-title">LearnHub</span>
+      </div>
+      <button id="btn-toggle-sidebar" class="btn-topics-pill" title="Browse Course Curriculum">
+        <span class="topics-icon">☰</span>
+        <span>Topics</span>
+      </button>
+      <span id="nav-lesson-badge" class="nav-lesson-tag">Rate of Change</span>
+    </div>
+
+    <!-- Center: LearnHub Segmented Progress Tracker -->
+    <div class="topbar-center">
+      <div class="learnhub-stepper-container" title="Lesson Progress">
+        <div id="lesson-segments-track" class="lesson-segments-track">
+          <!-- Populated dynamically by app.js: [ ━━━ | ━━━ | ─── ] -->
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="xp-pill" title="Total Experience Points">
+        <span class="xp-glyph">⚡</span>
+        <span id="student-xp">0 XP</span>
+      </div>
+      <!-- Integration Inspector Toggle -->
+      <button id="btn-toggle-inspector" class="btn-dev-toggle" title="Toggle Developer Inspector (Shortcut: D)">
+        <span>🛠 Dev</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Body: Centered Focused Stage -->
+  <div class="learnhub-app-canvas">
+
+    <!-- Topics Drawer (Off-Canvas) -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+    <aside class="learnhub-topics-drawer collapsed" id="lms-sidebar">
+      <div class="drawer-header">
+        <div class="drawer-title-row">
+          <div class="drawer-brand">
+            <span class="brand-glyph">✦</span>
+            <h2 id="sidebar-course-title" class="drawer-headline">STEM Foundations</h2>
+          </div>
+          <button id="btn-close-drawer" class="btn-close-drawer" title="Close Drawer">✕</button>
+        </div>
+        <div id="sidebar-instructor" class="drawer-instructor">Dr. Sarah Lin, MIT Physics</div>
+      </div>
+      <div id="curriculum-tree" class="curriculum-tree">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </aside>
+
+    <!-- Main Learning Stage: Focused Centered Card -->
+    <main class="learnhub-main-viewport">
+      <div class="learnhub-card-stage" id="brilliant-card-stage">
+
+        <!-- Top Card Utilities -->
+        <div class="card-meta-top">
+          <div class="card-status-indicator">
+            <span class="live-dot"></span>
+            <span id="step-type-label" class="step-type-label">Explore &amp; Model</span>
+          </div>
+          <div class="step-badge-indicator" id="step-counter-badge">Step 1 of 3</div>
+        </div>
+
+        <!-- Centered Question / Narrative Header -->
+        <div class="card-narrative-header" id="card-narrative-header">
+          <h1 id="step-title" class="learnhub-step-title">Rate of Change</h1>
+          <div id="step-narrative" class="learnhub-step-narrative">
+            <!-- Rendered dynamically with KaTeX formulas -->
+          </div>
+        </div>
+
+        <!-- Inline Visual Workbench (100% Transparent Background) -->
+        <div class="learnhub-visual-wrapper">
+          <div class="learnhub-canvas-stage" id="visual-mount-stage">
+            <!-- LearnIt Visual Engine mounts here -->
+          </div>
+
+          <!-- Direct X-Axis Interactive Teardrop Pointer Container -->
+          <div id="axis-slider-container" class="axis-slider-container" style="display: none;">
+            <input type="range" id="axis-range-input" class="axis-range-input" min="0" max="10" step="0.1" value="6" aria-label="Time (t)" />
+            <div id="axis-teardrop-pointer" class="axis-teardrop-pointer">
+              <svg viewBox="0 0 28 34" width="28" height="34" class="teardrop-svg">
+                <path d="M14 0 C15 4, 26 14, 26 21 A12 12 0 1 1 2 21 C2 14, 13 4, 14 0 Z" fill="#ffffff" />
+                <circle cx="14" cy="21" r="5.5" fill="#2563eb" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Calculus / Math Dynamic Sliders Container (for Growing Rectangle etc.) -->
+          <div id="visual-sliders-container" class="visual-sliders-container" style="display: none;"></div>
+
+          <!-- Interactive Entity Chips -->
+          <div id="step-chips-container" class="step-chips-container" style="display: none;">
+            <div id="chips-list" class="chips-list"></div>
+          </div>
+        </div>
+
+        <!-- Interactive Question & Checkpoint Stage -->
+        <div class="card-challenge-section" id="card-challenge-section" style="display: none;">
+          <!-- Post-Visual Prompt -->
+          <div id="checkpoint-prompt" class="checkpoint-prompt-text"></div>
+
+          <!-- Fill-in-the-blank Unit Answer Slot -->
+          <div id="answer-slot-container" class="answer-slot-container" style="display: none;">
+            <div class="answer-slot-box" id="answer-slot-box">
+              <span id="answer-slot-value" class="answer-slot-value"></span>
+            </div>
+            <div id="answer-slot-unit" class="answer-slot-unit"></div>
+          </div>
+
+          <!-- 2x2 Tactile Option Cards Grid -->
+          <div id="checkpoint-options" class="learnhub-2x2-grid">
+            <!-- Rendered dynamically by app.js: 2 columns x 2 rows -->
+          </div>
+        </div>
+
+        <!-- Step Guidance Box -->
+        <div id="step-guidance" class="step-guidance-box" style="display: none;"></div>
+
+        <!-- Intuition / Explanation Panel -->
+        <div id="why-explanation-panel" class="why-explanation-panel" style="display: none;">
+          <div class="why-header">
+            <span class="why-icon">💡</span>
+            <strong>Conceptual Intuition</strong>
+          </div>
+          <div id="why-explanation-text" class="why-text"></div>
+        </div>
+
+        <!-- Card Action Controls: Clean Learnhub Action Bar -->
+        <footer class="learnhub-card-footer" id="card-action-bar">
+          <!-- Center: Action Buttons -->
+          <div class="footer-center-actions">
+            <!-- 1. Explore Step Continue -->
+            <button id="btn-action-explore-continue" class="btn-primary-gradient">
+              Continue →
+            </button>
+
+            <!-- 2. Checkpoint Check Button -->
+            <button id="btn-action-check" class="btn-primary-gradient btn-check-action" disabled>
+              Check Answer
+            </button>
+
+            <!-- 3. Checked State Actions: [ 💡 View Intuition ] and [ Next Step → ] -->
+            <div id="checked-actions-group" class="checked-actions-group" style="display: none;">
+              <button id="btn-action-why" class="btn-secondary-ghost">
+                💡 View Intuition
+              </button>
+              <button id="btn-action-continue-checked" class="btn-primary-gradient">
+                Next Step →
+              </button>
+            </div>
+          </div>
+        </footer>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Off-Canvas Slide-Over Developer Inspector Drawer -->
+  <div id="inspector-backdrop" class="inspector-backdrop"></div>
+  <aside id="inspector-drawer" class="inspector-drawer">
+    <div class="inspector-header">
+      <div class="inspector-title">
+        <h3>⚡ Integration Inspector</h3>
+        <div class="status-indicator">
+          <span class="status-dot-pulse"></span>
+          <span>Engine Active</span>
+        </div>
+      </div>
+      <button id="btn-close-inspector" class="btn-close-drawer" title="Close Inspector">✕</button>
+    </div>
+
+    <!-- Inspector Metrics Summary -->
+    <div class="inspector-stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Progress</div>
+        <div id="stat-progress-val" class="stat-value">0%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">XP Earned</div>
+        <div id="stat-xp-val" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Checkpoints</div>
+        <div id="stat-quiz-val" class="stat-value">0/8</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Engine Events</div>
+        <div id="stat-events-val" class="stat-value">0</div>
+      </div>
+    </div>
+
+    <div class="inspector-actions-bar">
+      <span class="inspector-section-label">Real-Time Event Stream</span>
+      <button id="btn-reset-progress" class="btn-reset-small" title="Reset Course Progress">Reset All</button>
+    </div>
+
+    <!-- Real-time Event Stream -->
+    <div id="telemetry-feed" class="telemetry-feed">
+      <!-- Log entries stream here -->
+    </div>
+  </aside>
+
+  <!-- Dummy LMS Host Application Logic -->
+</body>
+</html>

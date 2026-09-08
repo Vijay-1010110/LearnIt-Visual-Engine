@@ -1,0 +1,105 @@
+{
+  "id": "calculus_product_rule_101",
+  "title": "Calculus: The Geometric Product Rule",
+  "description": "Discover why d(uv) = u·dv + v·du through an interactive visual proof of growing rectangular areas and vanishing infinitesimals.",
+  "author": "LearnIt Academic Faculty",
+  "version": "1.0",
+  "defaultScene": "/scenes/growing_rectangle.json",
+  "theme": {
+    "accentColor": "#38bdf8",
+    "background": "#080c14",
+    "surfaceColor": "rgba(15, 23, 42, 0.95)",
+    "textColor": "#f1f5f9",
+    "borderColor": "#1e293b"
+  },
+  "steps": [
+    {
+      "id": "step_intro",
+      "title": "1. The Initial Area A = u · v",
+      "content": "Imagine a rectangle with side lengths $u$ and $v$. The total area of this rectangle is given by:\n\n$$A = u \\cdot v$$\n\nNow, suppose both sides expand continuously over time as functions $u(t)$ and $v(t)$. How fast does the total area change?",
+      "initialState": "base_only",
+      "controls": [
+        {
+          "id": "slider_u",
+          "type": "slider",
+          "label": "Base Width (u)",
+          "min": 100,
+          "max": 350,
+          "step": 5,
+          "value": 240,
+          "unit": "px"
+        },
+        {
+          "id": "slider_v",
+          "type": "slider",
+          "label": "Base Height (v)",
+          "min": 100,
+          "max": 300,
+          "step": 5,
+          "value": 180,
+          "unit": "px"
+        }
+      ],
+      "checkpoint": {
+        "prompt": "Set base width $u = 300\\text{px}$ using the slider above, then click Check My Solution.",
+        "validate": "values.slider_u >= 295 && values.slider_u <= 305",
+        "hint": "Drag the 'Base Width (u)' slider until it reads 300px.",
+        "successMessage": "Spot on! Notice how the primary rectangle $u \\cdot v$ and width dimension scale to 300px."
+      }
+    },
+    {
+      "id": "step_expansion",
+      "title": "2. Differential Increments Δu and Δv",
+      "content": "When $u$ increases by a small amount $\\Delta u$, and $v$ increases by $\\Delta v$, the new expanded area becomes:\n\n$$A + \\Delta A = (u + \\Delta u)(v + \\Delta v)$$\n\nExpanding this expression algebraically yields four distinct geometric regions:\n\n$$\\Delta A = u \\cdot \\Delta v + v \\cdot \\Delta u + \\Delta u \\cdot \\Delta v$$\n\nObserve the green boundary strips on the right and top, plus the tiny corner patch!",
+      "initialState": "expansion",
+      "controls": [
+        {
+          "id": "slider_delta_u",
+          "type": "slider",
+          "label": "Differential Strip Δu",
+          "min": 10,
+          "max": 80,
+          "step": 2,
+          "value": 40,
+          "unit": "px"
+        },
+        {
+          "id": "slider_delta_v",
+          "type": "slider",
+          "label": "Differential Strip Δv",
+          "min": 10,
+          "max": 60,
+          "step": 2,
+          "value": 30,
+          "unit": "px"
+        }
+      ],
+      "checkpoint": {
+        "prompt": "Set strip $\\Delta u = 50\\text{px}$ and $\\Delta v = 40\\text{px}$ using the sliders above, then click Check My Solution.",
+        "validate": "values.slider_delta_u === 50 && values.slider_delta_v === 40",
+        "hint": "Move the Δu slider to 50px and Δv slider to 40px.",
+        "successMessage": "Excellent! The right boundary strip and top strip are dynamically resized."
+      }
+    },
+    {
+      "id": "step_limit",
+      "title": "3. The Vanishing Infinitesimal Corner",
+      "content": "To compute the instantaneous derivative, divide by $\\Delta t$ and take the limit as $\\Delta t \\to 0$:\n\n$$\\frac{dA}{dt} = u \\frac{dv}{dt} + v \\frac{du}{dt} + \\lim_{\\Delta t \\to 0} \\frac{\\Delta u \\Delta v}{\\Delta t}$$\n\nBecause the corner term contains two vanishing differentials ($du \\cdot dv$), it is a **second-order infinitesimal** and vanishes to zero!\n\nTherefore, we arrive at the immortal **Calculus Product Rule**:\n\n$$\\boxed{d(uv) = u\\,dv + v\\,du}$$",
+      "initialState": "limit_differential",
+      "controls": [
+        {
+          "id": "btn_verify",
+          "type": "button",
+          "label": "Highlight Product Rule Terms ✨",
+          "value": "highlight"
+        }
+      ],
+      "checkpoint": {
+        "prompt": "Click 'Highlight Product Rule Terms ✨' above to illuminate the differential terms and complete the proof.",
+        "validate": "values.btn_verify === 'highlight'",
+        "hint": "Click the 'Highlight Product Rule Terms ✨' button above, then click Check My Solution.",
+        "successMessage": "Congratulations! You have completed the geometric proof of the Product Rule!"
+      }
+    }
+  ]
+}

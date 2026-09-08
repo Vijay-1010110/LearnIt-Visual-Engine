@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnItVisualEngine - AI Math Co-Pilot Lab</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossOrigin="anonymous" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #080c14;
+      color: #f1f5f9;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+    .nav-links a, .btn-header {
+      color: #94a3b8;
+      text-decoration: none;
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .nav-links a:hover, .btn-header:hover {
+      color: #f8fafc;
+      border-color: #38bdf8;
+      background: #273549;
+    }
+    .btn-header.active-key {
+      border-color: #10b981;
+      color: #10b981;
+    }
+
+    /* Main Container */
+    .main-layout {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Canvas Viewport */
+    .viewport-container {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      background: #03060f;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top AI Status Banner */
+    .ai-status-banner {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 30px;
+      padding: 6px 18px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      z-index: 15;
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+    .ai-status-banner.locked {
+      border-color: #f59e0b;
+      background: rgba(30, 20, 8, 0.95);
+      color: #fef08a;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+    }
+    .ai-status-banner .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+    .ai-status-banner.locked .status-dot {
+      background: #f59e0b;
+      animation: blink 0.8s infinite alternate;
+    }
+    @keyframes blink {
+      0% { opacity: 0.3; }
+      100% { opacity: 1; }
+    }
+
+    /* Hover coordinate badge */
+    .dot-hover-tag {
+      position: absolute;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      pointer-events: none;
+      display: none;
+      z-index: 12;
+      transform: translate(-50%, -130%);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    /* Resizable Splitter */
+    .sidebar-resizer {
+      width: 6px;
+      background: #1e293b;
+      cursor: col-resize;
+      transition: background 0.15s;
+      z-index: 20;
+      position: relative;
+    }
+    .sidebar-resizer:hover, .sidebar-resizer.dragging {
+      background: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+    }
+
+    /* Right Sidebar (AI Chat & Controls) */
+    .sidebar {
+      width: 440px;
+      min-width: 320px;
+      max-width: 720px;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-left: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      z-index: 15;
+    }
+
+    .sidebar-tabs {
+      display: flex;
+      border-bottom: 1px solid #1e293b;
+      background: #0f172a;
+    }
+    .sidebar-tab-btn {
+      flex: 1;
+      padding: 10px;
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .sidebar-tab-btn.active {
+      color: #38bdf8;
+      border-bottom-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    /* Tab Content Area */
+    .tab-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .tab-panel.hidden {
+      display: none;
+    }
+
+    /* Chat Messages Box */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+    .chat-bubble {
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      max-width: 92%;
+      word-break: break-word;
+      position: relative;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    .chat-bubble.ai {
+      background: #1e293b;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #f1f5f9;
+      align-self: flex-start;
+      border-top-left-radius: 2px;
+    }
+    .chat-bubble.user {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      align-self: flex-end;
+      border-top-right-radius: 2px;
+      border: 1px solid rgba(14, 165, 233, 0.4);
+    }
+    .message-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      opacity: 0.9;
+    }
+    .message-meta.user {
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .sender-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sender-tag.ai {
+      color: #38bdf8;
+    }
+    .sender-tag.user {
+      color: #bae6fd;
+    }
+    .time-tag {
+      color: #64748b;
+      font-size: 0.65rem;
+      font-weight: 400;
+    }
+    .chat-code-block {
+      background: #090d16;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      margin: 8px 0;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+    }
+    .chat-code-block .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      padding: 4px 10px;
+      border-bottom: 1px solid #1e293b;
+      color: #94a3b8;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+    .chat-code-block pre {
+      margin: 0;
+      padding: 10px 12px;
+      color: #e2e8f0;
+      line-height: 1.4;
+    }
+    .katex-display {
+      margin: 8px 0 !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+    }
+    .chat-action-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(51, 65, 85, 0.4);
+    }
+    .chat-action-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #38bdf8;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+    .chat-action-pill.rotate {
+      background: rgba(168, 85, 247, 0.12);
+      border-color: rgba(168, 85, 247, 0.35);
+      color: #c084fc;
+    }
+    .chat-action-pill.control {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+    }
+    .chat-action-pill.lock {
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fb7185;
+    }
+    .chat-action-pill.advisory {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+    }
+
+    /* Pedagogical Blockquote & Out-of-Scope Card */
+    .chat-blockquote {
+      border-left: 3px solid #f59e0b;
+      background: rgba(245, 158, 11, 0.08);
+      padding: 8px 12px;
+      border-radius: 0 6px 6px 0;
+      margin: 6px 0 10px 0;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+    .chat-inline-link {
+      color: #38bdf8;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 600;
+      transition: all 0.15s ease-in-out;
+    }
+    .chat-inline-link:hover {
+      color: #7dd3fc;
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+    }
+    .chat-divider {
+      border: none;
+      border-top: 1px solid #334155;
+      margin: 10px 0;
+    }
+    .chat-clickable-prompt {
+      cursor: pointer;
+      display: inline-block;
+      padding: 2px 6px;
+      margin: 2px 0;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      color: #38bdf8;
+      transition: all 0.15s;
+    }
+    .chat-clickable-prompt:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #ffffff;
+      transform: translateX(2px);
+    }
+
+    /* Thinking / Waiting Indicator */
+    .chat-bubble.thinking {
+      background: #162032;
+      border: 1px dashed rgba(56, 189, 248, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 250px;
+      animation: thinkingFadeIn 0.25s ease-out;
+    }
+    @keyframes thinkingFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .thinking-wave {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 0;
+    }
+    .thinking-wave .dot {
+      width: 7px;
+      height: 7px;
+      background: #38bdf8;
+      border-radius: 50%;
+      animation: pulseWave 1.4s infinite ease-in-out both;
+    }
+    .thinking-wave .dot:nth-child(1) { animation-delay: -0.32s; }
+    .thinking-wave .dot:nth-child(2) { animation-delay: -0.16s; }
+    .thinking-wave .dot:nth-child(3) { animation-delay: 0s; }
+
+    @keyframes pulseWave {
+      0%, 80%, 100% {
+        transform: scale(0.6);
+        opacity: 0.4;
+      }
+      40% {
+        transform: scale(1.15);
+        opacity: 1;
+        box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+      }
+    }
+    .thinking-status-text {
+      font-size: 0.73rem;
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    /* Prompt Suggestions */
+    .prompt-suggestions {
+      padding: 8px 12px;
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn-suggestion {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      padding: 4px 9px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-suggestion:hover {
+      color: #f8fafc;
+      border-color: #38bdf8;
+      background: #273549;
+    }
+
+    /* Chat Input Area */
+    .chat-input-row {
+      padding: 12px;
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      gap: 8px;
+    }
+    .chat-input {
+      flex: 1;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 8px 12px;
+      color: #f8fafc;
+      font-size: 0.8rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .chat-input:focus {
+      border-color: #38bdf8;
+    }
+    .btn-send {
+      background: #0284c7;
+      border: 1px solid #38bdf8;
+      color: #ffffff;
+      padding: 0 16px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-send:hover {
+      background: #0369a1;
+    }
+
+    /* Manual Controls Tab */
+    .controls-content {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .param-group {
+      margin-bottom: 16px;
+    }
+    .param-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .param-slider {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .btn-preset {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 6px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .btn-preset:hover {
+      background: #334155;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    /* AI Spotlight Highlight Animation */
+    @keyframes aiPulseGlow {
+      0% {
+        box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+        border-color: #38bdf8;
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(56, 189, 248, 0);
+        border-color: #0284c7;
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+        border-color: #38bdf8;
+      }
+    }
+    .ai-spotlight-highlight {
+      animation: aiPulseGlow 1.2s infinite ease-in-out !important;
+      border: 2px solid #38bdf8 !important;
+      border-radius: 6px !important;
+      background: rgba(56, 189, 248, 0.1) !important;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+    .modal-backdrop.hidden {
+      display: none;
+    }
+    .modal-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 22px;
+      width: 540px;
+      max-width: 95vw;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.75);
+    }
+    .modal-box h2 {
+      font-size: 1.15rem;
+      color: #38bdf8;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-subtitle {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      line-height: 1.4;
+      margin-bottom: 16px;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: #f8fafc;
+      font-size: 0.8rem;
+      outline: none;
+      box-sizing: border-box;
+      transition: border-color 0.15s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: #38bdf8;
+    }
+    .form-textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      resize: vertical;
+      min-height: 54px;
+    }
+    .preset-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .preset-chip {
+      font-size: 0.68rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #38bdf8;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .preset-chip:hover {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: #38bdf8;
+    }
+    .settings-section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 4px;
+      margin: 16px 0 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .test-btn {
+      background: #1e293b;
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .test-btn:hover {
+      background: rgba(56, 189, 248, 0.15);
+    }
+    .connection-status {
+      font-size: 0.74rem;
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: none;
+      word-break: break-word;
+    }
+    .connection-status.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid #10b981;
+      color: #34d399;
+    }
+    .connection-status.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid #ef4444;
+      color: #f87171;
+    }
+    .connection-status.loading {
+      display: block;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid #1e293b;
+    }
+    .rate-limit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid #334155;
+      color: #94a3b8;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+  </style>
+  <script type="module" crossorigin src="/assets/ai_copilot_lab-U2gMEIJk.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/VisualScene-Dc1KiP8C.js">
+  <link rel="modulepreload" crossorigin href="/assets/WebComponents-B2k-9ex-.js">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>🤖 LearnItVisualEngine: AI Math Co-Pilot Lab</h1>
+    </div>
+    <div class="nav-links">
+      <div class="rate-limit-badge" id="hud-rate-badge">⚡ 15 req/min</div>
+      <button class="btn-header active-key" id="btn-open-api-modal">🔄 HanaokaYuzu Proxy</button>
+      <a href="/examples/index.html">← All Examples Hub</a>
+      <a href="/examples/math_lab.html?tab=complex">ℂ Complex Plane</a>
+    </div>
+  </header>
+
+  <div class="main-layout">
+    <!-- Viewport Container -->
+    <div class="viewport-container" id="viewport">
+      <!-- Active AI Status Badge -->
+      <div class="ai-status-banner" id="ai-banner">
+        <span class="status-dot"></span>
+        <span id="ai-banner-text">Interactive Mode: Click on any dot to select or place a point</span>
+      </div>
+
+      <!-- Live Hover Coordinate Badge -->
+      <div class="dot-hover-tag" id="hover-coord-tag">(0, 0)</div>
+
+      <canvas id="stage"></canvas>
+    </div>
+
+    <!-- Draggable Resizer Splitter -->
+    <div class="sidebar-resizer" id="sidebar-resizer" title="Drag left/right to resize chat window"></div>
+
+    <!-- Right Sidebar -->
+    <div class="sidebar" id="app-sidebar">
+      <div class="sidebar-tabs">
+        <button class="sidebar-tab-btn active" id="tab-btn-chat">💬 AI Co-Pilot</button>
+        <button class="sidebar-tab-btn" id="tab-btn-controls">⚙️ Geometry Controls</button>
+      </div>
+
+      <!-- Tab 1: AI Chat -->
+      <div class="tab-panel" id="panel-chat">
+        <div class="chat-messages" id="chat-box">
+          <div class="chat-bubble ai">
+            👋 Hello! I am your <b>AI Math Co-Pilot</b>. I have direct control over this Cartesian scene.<br/><br/>
+            I can highlight points, manipulate the rotation slider, demonstrate coordinate rotations, and explain the math step-by-step.<br/><br/>
+            Try clicking any suggestion chip below or ask me a question!
+          </div>
+        </div>
+
+        <div class="prompt-suggestions">
+          <button class="btn-suggestion" data-prompt="Rotate this triangle 90 degrees counter-clockwise">Rotate 90° CCW</button>
+          <button class="btn-suggestion" data-prompt="Where will point (2, 4) rotate to?">Where does (2,4) go?</button>
+          <button class="btn-suggestion" data-prompt="Show me how to use the rotation slider">Highlight Slider</button>
+          <button class="btn-suggestion" data-prompt="Rotate by 180 degrees around origin">Rotate 180°</button>
+          <button class="btn-suggestion" data-prompt="Reset the triangle and angle to 0">Reset Scene</button>
+        </div>
+
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" class="chat-input" placeholder="Ask AI to rotate, highlight, or explain..." />
+          <button id="btn-chat-send" class="btn-send">Send</button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Geometry Controls -->
+      <div class="tab-panel hidden" id="panel-controls">
+        <div class="controls-content" id="manual-controls">
+          <div style="font-size: 0.85rem; font-weight: 700; color: #38bdf8; margin-bottom: 12px;">Scene Geometry & Controls</div>
+
+          <div class="param-group" id="control-group-angle">
+            <div class="param-label">
+              <span>Rotation Angle (θ)</span>
+              <span id="label-angle-val" style="color: #38bdf8;">0° (0.00 rad)</span>
+            </div>
+            <input type="range" id="slider-angle" class="param-slider" min="0" max="360" step="1" value="0" />
+          </div>
+
+          <div class="param-group">
+            <div class="param-label"><span>Angle Presets</span></div>
+            <div class="presets-grid">
+              <button class="btn-preset" id="btn-pre-0">θ = 0°</button>
+              <button class="btn-preset" id="btn-pre-90">θ = 90° (+i)</button>
+              <button class="btn-preset" id="btn-pre-180">θ = 180° (-1)</button>
+              <button class="btn-preset" id="btn-pre-270">θ = 270° (-i)</button>
+            </div>
+          </div>
+
+          <div class="param-group">
+            <div class="param-label"><span>Dotted Grid Lattice</span></div>
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: #cbd5e1; cursor: pointer; margin-bottom: 6px;">
+              <input type="radio" name="grid-style" value="dots" checked style="accent-color: #38bdf8;" />
+              Dotted Coordinate Lattice (Clickable)
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: #cbd5e1; cursor: pointer; margin-bottom: 6px;">
+              <input type="radio" name="grid-style" value="lines" style="accent-color: #38bdf8;" />
+              Solid Grid Lines
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: #cbd5e1; cursor: pointer;">
+              <input type="radio" name="grid-style" value="both" style="accent-color: #38bdf8;" />
+              Both Dots and Lines
+            </label>
+          </div>
+
+          <div class="param-group">
+            <div class="param-label"><span>Interactive Point Selection</span></div>
+            <div style="font-size: 0.74rem; color: #94a3b8; line-height: 1.4; background: rgba(30, 41, 59, 0.6); padding: 8px; border-radius: 6px;">
+              🖱️ Hover over any grid dot to view its coordinates.<br/>
+              🖱️ Click any dot to reposition vertex <b>C</b> or test rotated destination points!
+            </div>
+          </div>
+
+          <div class="param-group">
+            <div class="param-label"><span>Active Triangle Vertices</span></div>
+            <div id="vertices-readout" style="font-family: monospace; font-size: 0.75rem; color: #cbd5e1; background: #0f172a; padding: 8px; border-radius: 6px; border: 1px solid #1e293b;">
+              A: (1.0, 1.0)<br/>
+              B: (4.0, 1.0)<br/>
+              C: (2.0, 4.0)<br/>
+              Pivot: (0.0, 0.0)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Provider & Engine Settings Modal -->
+  <div class="modal-backdrop hidden" id="api-modal">
+    <div class="modal-box">
+      <h2>⚙️ AI Provider & Engine Settings</h2>
+      <div class="modal-subtitle">
+        Switch between the free <b>HanaokaYuzu/Gemini-API</b> reverse proxy, official Gemini API, local Ollama/LM Studio models, or the built-in offline engine. Zero-vision architecture (&lt; 100 tokens/call).
+      </div>
+
+      <!-- Provider Selector -->
+      <div class="form-group">
+        <label class="form-label" for="select-ai-provider">
+          <span>Active AI Provider Backend</span>
+        </label>
+        <select id="select-ai-provider" class="form-select">
+          <option value="gemini-proxy">🔄 Gemini Reverse Proxy (HanaokaYuzu / Local Web Proxy)</option>
+          <option value="gemini-official">⚡ Google Gemini (Official API Key)</option>
+          <option value="openai-compatible">🦙 OpenAI-Compatible (Ollama / LM Studio / Groq / DeepSeek)</option>
+          <option value="offline">🛡️ Built-in Offline Pedagogical Planner (Zero API / Free)</option>
+        </select>
+        <div class="preset-chips">
+          <span style="font-size: 0.68rem; color: #94a3b8; align-self: center;">Quick Presets:</span>
+          <button type="button" class="preset-chip" id="preset-hanaoka">HanaokaYuzu (5000)</button>
+          <button type="button" class="preset-chip" id="preset-ollama">Ollama (11434)</button>
+          <button type="button" class="preset-chip" id="preset-lmstudio">LM Studio (1234)</button>
+          <button type="button" class="preset-chip" id="preset-official">Official Gemini</button>
+        </div>
+      </div>
+
+      <div class="settings-section-title">🌐 Endpoint & Credentials</div>
+
+      <div class="form-group" id="group-base-url">
+        <label class="form-label" for="input-base-url">
+          <span>Base URL / Server Host</span>
+          <span style="font-weight: normal; color: #64748b;">(Reverse proxy or local LLM server)</span>
+        </label>
+        <input type="text" id="input-base-url" class="form-input" placeholder="http://localhost:5000" />
+      </div>
+
+      <div class="form-group" id="group-model-name">
+        <label class="form-label" for="input-model-name">
+          <span>Model Name / Tag</span>
+        </label>
+        <input type="text" id="input-model-name" class="form-input" placeholder="gemini-2.0-flash" />
+      </div>
+
+      <div class="form-group" id="group-credentials">
+        <label class="form-label" for="input-credentials">
+          <span id="label-credentials">API Key or Web Cookies (__Secure-1PSID)</span>
+          <span style="font-weight: normal; color: #64748b;">(Stored safely in localStorage)</span>
+        </label>
+        <textarea id="input-credentials" class="form-textarea" placeholder="Paste __Secure-1PSID=...; __Secure-1PSIDTS=... or AIzaSy..."></textarea>
+      </div>
+
+      <div class="settings-section-title">🎓 Custom Pedagogical Instructions</div>
+      <div class="form-group">
+        <label class="form-label" for="input-custom-instructions">
+          <span>Teacher Persona & Custom Prompt</span>
+          <span style="font-weight: normal; color: #64748b;">(Appended to symbolic state IR)</span>
+        </label>
+        <textarea id="input-custom-instructions" class="form-textarea" placeholder="e.g. Speak like a helpful math professor, focus on rotation matrix derivation, explain destination points clearly..."></textarea>
+      </div>
+
+      <div class="settings-section-title">⏱️ Rate Limiting & User Quotas</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="input-rate-rpm"><span>Max Requests / Min</span></label>
+          <input type="number" id="input-rate-rpm" class="form-input" value="15" min="1" max="120" />
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="input-rate-cooldown"><span>Cooldown (ms)</span></label>
+          <input type="number" id="input-rate-cooldown" class="form-input" value="1500" min="0" step="500" />
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px; font-size: 0.74rem; color: #94a3b8; margin-bottom: 12px;">
+        <input type="checkbox" id="check-rate-enabled" checked style="accent-color: #38bdf8;" />
+        <label for="check-rate-enabled">Enable client-side rate limiting and spam protection</label>
+      </div>
+
+      <!-- Test Connection Button & Status -->
+      <div style="margin-top: 14px;">
+        <button type="button" class="test-btn" id="btn-test-connection">🔌 Ping / Test Connection</button>
+        <div class="connection-status" id="connection-status"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-preset" id="btn-modal-cancel">Cancel</button>
+        <button class="btn-send" id="btn-modal-save">Save & Apply</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

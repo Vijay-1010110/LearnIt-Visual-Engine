@@ -1,0 +1,649 @@
+{
+  "version": "1.0",
+  "id": "growing_rectangle",
+  "title": "Calculus: Growing Rectangle & The Product Rule",
+  "description": "Geometric visualization of the calculus product rule d(uv) = u·dv + v·du showing boundary differential strips and the vanishing corner infinitesimal.",
+  "dimensions": {
+    "width": 1280,
+    "height": 720
+  },
+  "backgroundColor": "#030611",
+  "entities": [
+    {
+      "id": "title_card",
+      "transform": {
+        "position": [
+          640,
+          48
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Calculus: Geometric Proof of the Product Rule d(uv)",
+          "fontSize": 22,
+          "fontWeight": "700",
+          "color": "#38bdf8",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "formula_card",
+      "transform": {
+        "position": [
+          640,
+          78
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "d(u · v) = u · dv + v · du   [corner infinitesimal du · dv → 0]",
+          "fontSize": 14,
+          "fontWeight": "600",
+          "color": "#94a3b8",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "container_left",
+      "transform": {
+        "position": [
+          360,
+          400
+        ]
+      },
+      "primitives": [
+        {
+          "type": "rectangle",
+          "width": 540,
+          "height": 480,
+          "fill": "rgba(15, 23, 42, 0.4)",
+          "stroke": "#1e293b",
+          "strokeWidth": 1.5,
+          "cornerRadius": 10,
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "container_right",
+      "transform": {
+        "position": [
+          960,
+          400
+        ]
+      },
+      "primitives": [
+        {
+          "type": "rectangle",
+          "width": 540,
+          "height": 480,
+          "fill": "rgba(15, 23, 42, 0.5)",
+          "stroke": "#1e293b",
+          "strokeWidth": 1.5,
+          "cornerRadius": 10,
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rect_base",
+      "transform": {
+        "position": [
+          180,
+          210
+        ]
+      },
+      "primitives": [
+        {
+          "type": "rectangle",
+          "width": 260,
+          "height": 190,
+          "anchor": [
+            0,
+            0
+          ],
+          "fill": "rgba(56, 189, 248, 0.35)",
+          "stroke": "#38bdf8",
+          "strokeWidth": 2.5,
+          "cornerRadius": 4
+        }
+      ]
+    },
+    {
+      "id": "rect_base_label",
+      "transform": {
+        "position": [
+          310,
+          305
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "u · v",
+          "fontSize": 22,
+          "fontWeight": "700",
+          "color": "#e0f2fe",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "rect_strip_right",
+      "transform": {
+        "position": [
+          440,
+          210
+        ]
+      },
+      "primitives": [
+        {
+          "type": "rectangle",
+          "width": 100,
+          "height": 190,
+          "anchor": [
+            0,
+            0
+          ],
+          "fill": "rgba(52, 211, 153, 0.35)",
+          "stroke": "#34d399",
+          "strokeWidth": 2.5,
+          "cornerRadius": 4
+        }
+      ]
+    },
+    {
+      "id": "rect_strip_right_label",
+      "transform": {
+        "position": [
+          490,
+          305
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "v · Δu",
+          "fontSize": 16,
+          "fontWeight": "700",
+          "color": "#a7f3d0",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "rect_strip_top",
+      "transform": {
+        "position": [
+          180,
+          400
+        ]
+      },
+      "primitives": [
+        {
+          "type": "rectangle",
+          "width": 260,
+          "height": 70,
+          "anchor": [
+            0,
+            0
+          ],
+          "fill": "rgba(245, 158, 11, 0.35)",
+          "stroke": "#f59e0b",
+          "strokeWidth": 2.5,
+          "cornerRadius": 4
+        }
+      ]
+    },
+    {
+      "id": "rect_strip_top_label",
+      "transform": {
+        "position": [
+          310,
+          435
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "u · Δv",
+          "fontSize": 16,
+          "fontWeight": "700",
+          "color": "#fef3c7",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "rect_corner",
+      "transform": {
+        "position": [
+          440,
+          400
+        ]
+      },
+      "primitives": [
+        {
+          "type": "rectangle",
+          "width": 100,
+          "height": 70,
+          "anchor": [
+            0,
+            0
+          ],
+          "fill": "rgba(244, 63, 94, 0.4)",
+          "stroke": "#f43f5e",
+          "strokeWidth": 2.5,
+          "cornerRadius": 4
+        }
+      ]
+    },
+    {
+      "id": "rect_corner_label",
+      "transform": {
+        "position": [
+          490,
+          435
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Δu · Δv",
+          "fontSize": 13,
+          "fontWeight": "700",
+          "color": "#fecdd3",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "dim_u_arrow",
+      "primitives": [
+        {
+          "type": "arrow",
+          "start": [
+            180,
+            505
+          ],
+          "end": [
+            440,
+            505
+          ],
+          "color": "#38bdf8",
+          "width": 2,
+          "doubleHeaded": true
+        }
+      ]
+    },
+    {
+      "id": "dim_u_label",
+      "transform": {
+        "position": [
+          310,
+          530
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Width: u",
+          "fontSize": 13,
+          "fontWeight": "600",
+          "color": "#38bdf8",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "dim_du_arrow",
+      "primitives": [
+        {
+          "type": "arrow",
+          "start": [
+            440,
+            505
+          ],
+          "end": [
+            540,
+            505
+          ],
+          "color": "#34d399",
+          "width": 2,
+          "doubleHeaded": true
+        }
+      ]
+    },
+    {
+      "id": "dim_du_label",
+      "transform": {
+        "position": [
+          490,
+          530
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Δu",
+          "fontSize": 13,
+          "fontWeight": "600",
+          "color": "#34d399",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "dim_v_arrow",
+      "primitives": [
+        {
+          "type": "arrow",
+          "start": [
+            145,
+            210
+          ],
+          "end": [
+            145,
+            400
+          ],
+          "color": "#38bdf8",
+          "width": 2,
+          "doubleHeaded": true
+        }
+      ]
+    },
+    {
+      "id": "dim_v_label",
+      "transform": {
+        "position": [
+          115,
+          305
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "v",
+          "fontSize": 13,
+          "fontWeight": "600",
+          "color": "#38bdf8",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "dim_dv_arrow",
+      "primitives": [
+        {
+          "type": "arrow",
+          "start": [
+            145,
+            400
+          ],
+          "end": [
+            145,
+            470
+          ],
+          "color": "#f59e0b",
+          "width": 2,
+          "doubleHeaded": true
+        }
+      ]
+    },
+    {
+      "id": "dim_dv_label",
+      "transform": {
+        "position": [
+          115,
+          435
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Δv",
+          "fontSize": 13,
+          "fontWeight": "600",
+          "color": "#f59e0b",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "proof_heading",
+      "transform": {
+        "position": [
+          720,
+          205
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Algebraic Expansion of Area:",
+          "fontSize": 18,
+          "fontWeight": "700",
+          "color": "#f8fafc",
+          "align": "left"
+        }
+      ]
+    },
+    {
+      "id": "proof_line1",
+      "transform": {
+        "position": [
+          720,
+          250
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "A(u + Δu, v + Δv) = (u + Δu)(v + Δv)",
+          "fontSize": 15,
+          "fontWeight": "600",
+          "color": "#cbd5e1",
+          "align": "left"
+        }
+      ]
+    },
+    {
+      "id": "proof_line2",
+      "transform": {
+        "position": [
+          720,
+          290
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "= u·v + u·Δv + v·Δu + Δu·Δv",
+          "fontSize": 15,
+          "fontWeight": "700",
+          "color": "#38bdf8",
+          "align": "left"
+        }
+      ]
+    },
+    {
+      "id": "proof_line3",
+      "transform": {
+        "position": [
+          720,
+          340
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Change in Area: ΔA = u·Δv + v·Δu + Δu·Δv",
+          "fontSize": 15,
+          "fontWeight": "600",
+          "color": "#f59e0b",
+          "align": "left"
+        }
+      ]
+    },
+    {
+      "id": "proof_line4",
+      "transform": {
+        "position": [
+          720,
+          390
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Divide by Δt and take limit as Δt → 0:",
+          "fontSize": 15,
+          "fontWeight": "600",
+          "color": "#94a3b8",
+          "align": "left"
+        }
+      ]
+    },
+    {
+      "id": "proof_line5",
+      "transform": {
+        "position": [
+          720,
+          435
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "dA/dt = u(dv/dt) + v(du/dt) + 0",
+          "fontSize": 16,
+          "fontWeight": "700",
+          "color": "#34d399",
+          "align": "left"
+        }
+      ]
+    },
+    {
+      "id": "proof_line6",
+      "transform": {
+        "position": [
+          720,
+          485
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "∴ d(uv) = u · dv + v · du",
+          "fontSize": 20,
+          "fontWeight": "800",
+          "color": "#4ade80",
+          "align": "left"
+        }
+      ]
+    },
+    {
+      "id": "proof_note",
+      "transform": {
+        "position": [
+          720,
+          535
+        ]
+      },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Note: Corner Δu·Δv is order (Δt)², vanishing in the limit.",
+          "fontSize": 13,
+          "fontWeight": "600",
+          "color": "#f43f5e",
+          "align": "left"
+        }
+      ]
+    }
+  ],
+  "states": {
+    "base_only": {
+      "name": "1️⃣ Base Rectangle u·v",
+      "description": "Original unperturbed area A₀ = u·v",
+      "overrides": {
+        "rect_strip_right": {
+          "opacity": 0.1
+        },
+        "rect_strip_right_label": {
+          "opacity": 0.1
+        },
+        "rect_strip_top": {
+          "opacity": 0.1
+        },
+        "rect_strip_top_label": {
+          "opacity": 0.1
+        },
+        "rect_corner": {
+          "opacity": 0.05
+        },
+        "rect_corner_label": {
+          "opacity": 0.05
+        }
+      }
+    },
+    "expansion": {
+      "name": "2️⃣ Incremental Strips Δu, Δv",
+      "description": "Area expanded along boundary sides and corner",
+      "overrides": {
+        "rect_strip_right": {
+          "opacity": 1
+        },
+        "rect_strip_right_label": {
+          "opacity": 1
+        },
+        "rect_strip_top": {
+          "opacity": 1
+        },
+        "rect_strip_top_label": {
+          "opacity": 1
+        },
+        "rect_corner": {
+          "opacity": 1
+        },
+        "rect_corner_label": {
+          "opacity": 1
+        }
+      }
+    },
+    "limit_differential": {
+      "name": "3️⃣ Differential Limit (Corner du·dv → 0)",
+      "description": "Linear differential approximation d(uv) = u·dv + v·du with negligible corner",
+      "overrides": {
+        "rect_strip_right": {
+          "opacity": 1
+        },
+        "rect_strip_right_label": {
+          "opacity": 1
+        },
+        "rect_strip_top": {
+          "opacity": 1
+        },
+        "rect_strip_top_label": {
+          "opacity": 1
+        },
+        "rect_corner": {
+          "opacity": 0.15
+        },
+        "rect_corner_label": {
+          "opacity": 0.2
+        }
+      }
+    }
+  }
+}

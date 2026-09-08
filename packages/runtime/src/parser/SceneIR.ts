@@ -1,0 +1,123 @@
+export interface SceneIRCircle {
+  type: 'circle';
+  radius: number;
+  fill?: string | null;
+  stroke?: string | null;
+  strokeWidth?: number;
+}
+
+export interface SceneIRRectangle {
+  type: 'rectangle';
+  width: number;
+  height: number;
+  cornerRadius?: number;
+  anchor?: [number, number];
+  fill?: string | null;
+  stroke?: string | null;
+  strokeWidth?: number;
+}
+
+export interface SceneIRLine {
+  type: 'line';
+  start: [number, number];
+  end: [number, number];
+  color?: string;
+  width?: number;
+  dash?: number[];
+  cap?: 'butt' | 'round' | 'square';
+}
+
+export interface SceneIRArrow {
+  type: 'arrow';
+  start: [number, number];
+  end: [number, number];
+  color?: string;
+  width?: number;
+  headLength?: number;
+  doubleHeaded?: boolean;
+}
+
+export interface SceneIRText {
+  type: 'text';
+  text: string;
+  fontSize?: number;
+  fontWeight?: string;
+  color?: string;
+  background?: string;
+  padding?: number;
+  cornerRadius?: number;
+  align?: 'left' | 'center' | 'right';
+  baseline?: 'top' | 'middle' | 'bottom';
+}
+
+export interface SceneIRPolygon {
+  type: 'polygon';
+  points: [number, number][];
+  fill?: string | null;
+  stroke?: string | null;
+  strokeWidth?: number;
+  opacity?: number;
+}
+
+export interface SceneIRCustom {
+  type: string;
+  [key: string]: any;
+}
+
+export type SceneIRPrimitive =
+  | SceneIRCircle
+  | SceneIRRectangle
+  | SceneIRLine
+  | SceneIRArrow
+  | SceneIRText
+  | SceneIRPolygon
+  | SceneIRCustom;
+
+export interface SceneIREntity {
+  id: string;
+  name?: string;
+  parent?: string;
+  transform?: {
+    position?: [number, number];
+    rotation?: number; // radians
+    rotationDeg?: number; // degrees
+    scale?: number | [number, number];
+  };
+  opacity?: number;
+  visible?: boolean;
+  primitives?: SceneIRPrimitive[];
+}
+
+export interface SceneIRRelationship {
+  type: 'above' | 'below' | 'rightOf' | 'leftOf' | 'centeredOn';
+  source: string; // entity id
+  target: string; // entity id
+  margin?: number;
+}
+
+export interface SceneIRStateOverride {
+  opacity?: number;
+  visible?: boolean;
+  position?: [number, number];
+}
+
+export interface SceneIRState {
+  name: string;
+  description?: string;
+  overrides: Record<string, SceneIRStateOverride>; // key is entity id
+}
+
+export interface SceneIR {
+  version: '1.0';
+  id: string;
+  title: string;
+  description?: string;
+  dimensions?: {
+    width: number;
+    height: number;
+  };
+  backgroundColor?: string;
+  entities: SceneIREntity[];
+  relationships?: SceneIRRelationship[];
+  states?: Record<string, SceneIRState>;
+}

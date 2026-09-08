@@ -1,0 +1,217 @@
+{
+  "version": "1.0",
+  "id": "ml_overfitting",
+  "title": "Machine Learning: Bias-Variance Tradeoff (Overfitting vs Underfitting)",
+  "description": "Educational visualization showing underfitting (high bias), optimal generalization, and overfitting (high variance) in polynomial curve fitting.",
+  "dimensions": {
+    "width": 1280,
+    "height": 720
+  },
+  "backgroundColor": "#030611",
+  "entities": [
+    {
+      "id": "title_card",
+      "transform": { "position": [640, 48] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Machine Learning: Overfitting vs Underfitting",
+          "fontSize": 22,
+          "fontWeight": "700",
+          "color": "#38bdf8",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "plot_container",
+      "transform": { "position": [640, 380] },
+      "primitives": [
+        {
+          "type": "rectangle",
+          "width": 1080,
+          "height": 540,
+          "fill": "rgba(15, 23, 42, 0.4)",
+          "stroke": "#1e293b",
+          "strokeWidth": 1.5,
+          "cornerRadius": 10,
+          "anchor": [0.5, 0.5]
+        }
+      ]
+    },
+    {
+      "id": "axis_x",
+      "transform": { "position": [640, 380] },
+      "primitives": [
+        {
+          "type": "line",
+          "start": [-480, 0],
+          "end": [480, 0],
+          "color": "#475569",
+          "width": 1.5
+        }
+      ]
+    },
+    {
+      "id": "axis_y",
+      "transform": { "position": [640, 380] },
+      "primitives": [
+        {
+          "type": "line",
+          "start": [0, -220],
+          "end": [0, 220],
+          "color": "#475569",
+          "width": 1.5
+        }
+      ]
+    },
+    {
+      "id": "ground_truth_label",
+      "transform": { "position": [180, 150] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "― True Function f(x)",
+          "fontSize": 14,
+          "fontWeight": "700",
+          "color": "#22c55e"
+        }
+      ]
+    },
+    {
+      "id": "train_data_label",
+      "transform": { "position": [180, 180] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "● Noisy Training Samples (N=16)",
+          "fontSize": 14,
+          "fontWeight": "700",
+          "color": "#38bdf8"
+        }
+      ]
+    },
+    {
+      "id": "curve_underfit",
+      "transform": { "position": [640, 380] },
+      "opacity": 1.0,
+      "primitives": [
+        {
+          "type": "line",
+          "start": [-440, 120],
+          "end": [440, -130],
+          "color": "#fbbf24",
+          "width": 3.5
+        },
+        {
+          "type": "text",
+          "text": "Degree 1: Underfitting (High Bias, MSE = 0.485)",
+          "fontSize": 15,
+          "fontWeight": "700",
+          "color": "#fbbf24",
+          "background": "rgba(245, 158, 11, 0.15)",
+          "padding": 6,
+          "cornerRadius": 4
+        }
+      ]
+    },
+    {
+      "id": "curve_optimal",
+      "transform": { "position": [640, 380] },
+      "opacity": 0.0,
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Degree 3: Optimal Fit (Balanced, MSE = 0.042)",
+          "fontSize": 15,
+          "fontWeight": "700",
+          "color": "#4ade80",
+          "background": "rgba(74, 222, 128, 0.15)",
+          "padding": 6,
+          "cornerRadius": 4
+        }
+      ]
+    },
+    {
+      "id": "curve_overfit",
+      "transform": { "position": [640, 380] },
+      "opacity": 0.0,
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Degree 12: Overfitting (High Variance, Train MSE ≈ 0, Test MSE = 14.82)",
+          "fontSize": 15,
+          "fontWeight": "700",
+          "color": "#f87171",
+          "background": "rgba(239, 68, 68, 0.15)",
+          "padding": 6,
+          "cornerRadius": 4
+        }
+      ]
+    },
+    {
+      "id": "sample_dot_1",
+      "transform": { "position": [240, 480] },
+      "primitives": [{ "type": "circle", "radius": 6, "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1.5 }]
+    },
+    {
+      "id": "sample_dot_2",
+      "transform": { "position": [360, 260] },
+      "primitives": [{ "type": "circle", "radius": 6, "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1.5 }]
+    },
+    {
+      "id": "sample_dot_3",
+      "transform": { "position": [500, 320] },
+      "primitives": [{ "type": "circle", "radius": 6, "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1.5 }]
+    },
+    {
+      "id": "sample_dot_4",
+      "transform": { "position": [640, 400] },
+      "primitives": [{ "type": "circle", "radius": 6, "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1.5 }]
+    },
+    {
+      "id": "sample_dot_5",
+      "transform": { "position": [780, 240] },
+      "primitives": [{ "type": "circle", "radius": 6, "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1.5 }]
+    },
+    {
+      "id": "sample_dot_6",
+      "transform": { "position": [920, 490] },
+      "primitives": [{ "type": "circle", "radius": 6, "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1.5 }]
+    },
+    {
+      "id": "sample_dot_7",
+      "transform": { "position": [1040, 270] },
+      "primitives": [{ "type": "circle", "radius": 6, "fill": "#38bdf8", "stroke": "#ffffff", "strokeWidth": 1.5 }]
+    }
+  ],
+  "states": {
+    "underfitting": {
+      "name": "🔴 State 1: Underfitting (Degree 1)",
+      "description": "Model is too simple (linear). High bias causes severe approximation error.",
+      "overrides": {
+        "curve_underfit": { "opacity": 1.0 },
+        "curve_optimal": { "opacity": 0.0 },
+        "curve_overfit": { "opacity": 0.0 }
+      }
+    },
+    "optimal_fit": {
+      "name": "🟢 State 2: Optimal Fit (Degree 3)",
+      "description": "Model complexity matches true function curvature. Low bias, low variance, excellent generalization.",
+      "overrides": {
+        "curve_underfit": { "opacity": 0.1 },
+        "curve_optimal": { "opacity": 1.0 },
+        "curve_overfit": { "opacity": 0.0 }
+      }
+    },
+    "overfitting": {
+      "name": "🟣 State 3: Overfitting (Degree 12)",
+      "description": "Model is overly complex. It memorizes training noise and oscillates wildly near boundaries (Runge's phenomenon).",
+      "overrides": {
+        "curve_underfit": { "opacity": 0.0 },
+        "curve_optimal": { "opacity": 0.1 },
+        "curve_overfit": { "opacity": 1.0 }
+      }
+    }
+  }
+}

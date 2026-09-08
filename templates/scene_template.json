@@ -1,0 +1,227 @@
+{
+  "$schema": "https://raw.githubusercontent.com/learnit-engine/spec/main/scene-ir.schema.json",
+  "version": "1.0",
+  "id": "stem_scene_template",
+  "title": "Turnkey Scene IR Template — LearnIt Visual Engine",
+  "description": "Standardized starter scene implementing the Viewer's Eye Rule, transparent background, and dedicated positioned text entities.",
+  "dimensions": {
+    "width": 800,
+    "height": 320
+  },
+  "backgroundColor": "transparent",
+  "entities": [
+    {
+      "id": "coordinate_axis",
+      "primitives": [
+        {
+          "type": "line",
+          "start": [50, 200],
+          "end": [750, 200],
+          "color": "#475569",
+          "width": 1.5,
+          "dash": [6, 4]
+        },
+        {
+          "type": "line",
+          "start": [200, 194],
+          "end": [200, 206],
+          "color": "#64748b",
+          "width": 2
+        },
+        {
+          "type": "line",
+          "start": [400, 192],
+          "end": [400, 208],
+          "color": "#f59e0b",
+          "width": 2.5
+        },
+        {
+          "type": "line",
+          "start": [600, 194],
+          "end": [600, 206],
+          "color": "#64748b",
+          "width": 2
+        }
+      ]
+    },
+    {
+      "id": "label_title",
+      "transform": { "position": [400, 22] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Physical System Title",
+          "fontSize": 20,
+          "fontWeight": "700",
+          "color": "#38bdf8",
+          "align": "center",
+          "baseline": "middle"
+        }
+      ]
+    },
+    {
+      "id": "label_tick_origin",
+      "transform": { "position": [200, 222] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "x₁ = 0",
+          "fontSize": 16,
+          "fontWeight": "700",
+          "color": "#e2e8f0",
+          "align": "center",
+          "baseline": "top"
+        }
+      ]
+    },
+    {
+      "id": "label_tick_center",
+      "transform": { "position": [400, 222] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "x₀ (Center)",
+          "fontSize": 16,
+          "fontWeight": "700",
+          "color": "#fbbf24",
+          "align": "center",
+          "baseline": "top"
+        }
+      ]
+    },
+    {
+      "id": "label_tick_target",
+      "transform": { "position": [600, 222] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "x₂ = L",
+          "fontSize": 16,
+          "fontWeight": "700",
+          "color": "#e2e8f0",
+          "align": "center",
+          "baseline": "top"
+        }
+      ]
+    },
+    {
+      "id": "primary_body",
+      "transform": { "position": [200, 140] },
+      "primitives": [
+        {
+          "type": "rectangle",
+          "width": 80,
+          "height": 50,
+          "cornerRadius": 8,
+          "fill": "rgba(74, 222, 128, 0.25)",
+          "stroke": "#4ade80",
+          "strokeWidth": 2.5,
+          "anchor": [0.5, 0.5]
+        }
+      ]
+    },
+    {
+      "id": "label_primary_body",
+      "transform": { "position": [200, 95] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Body A (State 1)",
+          "fontSize": 18,
+          "fontWeight": "700",
+          "color": "#4ade80",
+          "align": "center",
+          "baseline": "bottom"
+        }
+      ]
+    },
+    {
+      "id": "velocity_vector",
+      "primitives": [
+        {
+          "type": "arrow",
+          "start": [245, 140],
+          "end": [345, 140],
+          "color": "#38bdf8",
+          "width": 3.5,
+          "headLength": 12
+        }
+      ]
+    },
+    {
+      "id": "label_vector",
+      "transform": { "position": [295, 120] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "v = +5 m/s",
+          "fontSize": 16,
+          "fontWeight": "700",
+          "color": "#38bdf8",
+          "align": "center",
+          "baseline": "bottom"
+        }
+      ]
+    },
+    {
+      "id": "target_body",
+      "transform": { "position": [600, 140] },
+      "primitives": [
+        {
+          "type": "rectangle",
+          "width": 80,
+          "height": 50,
+          "cornerRadius": 8,
+          "fill": "rgba(248, 113, 113, 0.25)",
+          "stroke": "#f87171",
+          "strokeWidth": 2.5,
+          "anchor": [0.5, 0.5]
+        }
+      ]
+    },
+    {
+      "id": "label_target_body",
+      "transform": { "position": [600, 95] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Body B (At Rest)",
+          "fontSize": 18,
+          "fontWeight": "700",
+          "color": "#f87171",
+          "align": "center",
+          "baseline": "bottom"
+        }
+      ]
+    }
+  ],
+  "states": {
+    "default": {
+      "name": "Initial Configuration",
+      "overrides": {
+        "primary_body": { "opacity": 1.0 },
+        "velocity_vector": { "opacity": 1.0 },
+        "target_body": { "opacity": 1.0 }
+      }
+    },
+    "highlight_primary": {
+      "name": "Focus on Body A",
+      "overrides": {
+        "primary_body": { "opacity": 1.0 },
+        "velocity_vector": { "opacity": 1.0 },
+        "target_body": { "opacity": 0.25 },
+        "label_target_body": { "opacity": 0.25 }
+      }
+    },
+    "highlight_target": {
+      "name": "Focus on Body B",
+      "overrides": {
+        "primary_body": { "opacity": 0.25 },
+        "velocity_vector": { "opacity": 0.2 },
+        "label_primary_body": { "opacity": 0.25 },
+        "target_body": { "opacity": 1.0 },
+        "label_target_body": { "opacity": 1.0 }
+      }
+    }
+  }
+}

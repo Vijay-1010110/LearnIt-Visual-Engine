@@ -1,0 +1,89 @@
+{
+  "$schema": "https://raw.githubusercontent.com/learnit-engine/spec/main/course.schema.json",
+  "comment": "TURNKEY COURSE BLUEPRINT: Copy and customize this structure to create any interactive STEM course adhering to the Learner Philosophy.",
+  "course": {
+    "id": "course_unique_identifier",
+    "title": "Mastering Classical Mechanics & Calculus",
+    "description": "An active deduction course teaching principles of physics and calculus through physical intuition and interactive exploration.",
+    "instructor": "Prof. Elena Rostova, Department of Physics",
+    "chapters": [
+      {
+        "id": "ch_01",
+        "title": "Chapter 1: The Foundations of Motion",
+        "description": "Discover velocity, momentum, and rate of change from first principles.",
+        "lessons": [
+          {
+            "id": "les_01_01",
+            "title": "Lesson 1.1: Conservation of Momentum",
+            "duration": "8 min",
+            "steps": [
+              {
+                "id": "step_01_01_01",
+                "title": "1. Explore: Physical Intuition",
+                "stepType": "explore",
+                "sceneUrl": "/scenes/stem_scene_template.json",
+                "initialState": "default",
+                "controls": true,
+                "caption": "Figure 1.1: Interactive Physical Toy — Toggle states to inspect motion.",
+                "narrative": "Before writing any mathematical equations, consider what happens when a moving object collides with a stationary one.\n\nEnergy and momentum are governed by **Newton's Laws of Motion**:\n\n$$\\vec{F} = \\frac{d\\vec{p}}{dt}$$\n\nNotice how the center of mass moves steadily regardless of internal impacts.",
+                "chips": [
+                  { "label": "✦ System View", "color": "cyan", "state": "default" },
+                  { "label": "🟢 Body A Focus", "color": "green", "state": "highlight_primary" },
+                  { "label": "🔴 Body B Focus", "color": "red", "state": "highlight_target" }
+                ],
+                "guidance": "Tap the interactive chips above to isolate each object before proceeding to your prediction."
+              },
+              {
+                "id": "step_01_01_02",
+                "title": "2. Predict: Active Hypothesis Challenge",
+                "stepType": "predict",
+                "sceneUrl": "/scenes/stem_scene_template.json",
+                "initialState": "default",
+                "controls": true,
+                "caption": "Figure 1.2: Prediction Setup — What happens after impact?",
+                "narrative": "Suppose Body A ($m_1 = 2\\text{ kg}$) travels at $+5\\,\\frac{\\text{m}}{\\text{s}}$ and elastically collides with identical Body B ($m_2 = 2\\text{ kg}$) at rest.\n\nAccording to **Conservation of Linear Momentum**:\n\n$$m_1 v_1 + m_2 v_2 = m_1 v_1' + m_2 v_2'$$\n\nWhat is the post-collision velocity of Body B?",
+                "checkpoint": {
+                  "id": "cp_01_01",
+                  "title": "Elastic Velocity Deduction",
+                  "prompt": "",
+                  "unit": "\\frac{\\text{m}}{\\text{s}}",
+                  "isGrid2x2": true,
+                  "options": [
+                    { "id": "opt_a", "label": "0", "correct": false },
+                    { "id": "opt_b", "label": "+2.5", "correct": false },
+                    { "id": "opt_c", "label": "+5", "correct": true },
+                    { "id": "opt_d", "label": "+10", "correct": false }
+                  ],
+                  "explanation": "Because the collision is perfectly elastic and the masses are equal ($m_1 = m_2$), Body A transfers 100% of its kinetic energy and momentum to Body B! Body A stops completely, and Body B glides forward at $+5\\,\\frac{\\text{m}}{\\text{s}}$."
+                }
+              },
+              {
+                "id": "step_01_01_03",
+                "title": "3. Deduce & Verify: Direct Axis Scrubbing",
+                "stepType": "predict",
+                "sceneUrl": "/scenes/stem_scene_template.json",
+                "initialState": "default",
+                "controls": true,
+                "hasTeardropSlider": true,
+                "caption": "Figure 1.3: Direct-Axis Scrubber — Drag the teardrop pointer along the axis.",
+                "narrative": "Drag the slider pointer directly along the coordinate axis to scrub the mass ratio or time parameter.\n\nNotice how the conservation law remains invariant across all states.",
+                "checkpoint": {
+                  "id": "cp_01_02",
+                  "title": "General Invariance Principle",
+                  "prompt": "If mass $m_1$ is doubled to $4\\text{ kg}$ while $m_2$ remains $2\\text{ kg}$, does the total momentum of the closed system change after impact?",
+                  "isGrid2x2": false,
+                  "options": [
+                    { "id": "opt_inv_a", "label": "No, total momentum is strictly conserved in any closed system.", "correct": true },
+                    { "id": "opt_inv_b", "label": "Yes, heavier objects generate extra net system momentum.", "correct": false },
+                    { "id": "opt_inv_c", "label": "Total momentum drops to zero because of the mass mismatch.", "correct": false }
+                  ],
+                  "explanation": "Newton's Third Law guarantees that internal forces always sum to zero ($\\sum \\vec{F}_{\\text{ext}} = 0$). Hence, total momentum $\\vec{P} = \\sum m_i \\vec{v}_i$ is strictly conserved under all mass configurations!"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

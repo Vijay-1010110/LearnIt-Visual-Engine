@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnItVisualEngine - AI Scene Viewer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #050814;
+      color: #f1f5f9;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .brand .badge {
+      font-size: 0.7rem;
+      background: #8b5cf6;
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+    .nav-links a {
+      color: #94a3b8;
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+    .nav-links a:hover {
+      color: #f8fafc;
+      border-color: #334155;
+    }
+    .header-hud {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      padding: 5px 16px;
+      border-radius: 999px;
+    }
+    .header-hud .val {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+    .hud-sep {
+      color: #475569;
+    }
+    .viewport-container {
+      flex: 1;
+      position: relative;
+      background: #030611;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .states-panel {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: 30px;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+      z-index: 20;
+    }
+    .anim-btn {
+      background: #0284c7;
+      border: 1px solid #38bdf8;
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+    .anim-btn:hover {
+      background: #0369a1;
+      transform: translateY(-1px);
+    }
+    .anim-btn.secondary {
+      background: #1e293b;
+      border-color: #475569;
+      color: #cbd5e1;
+    }
+    .anim-btn.secondary:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+    .anim-btn.active {
+      background: #10b981 !important;
+      border-color: #34d399 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.5) !important;
+    }
+    .anim-btn.active .icon {
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+    }
+    .panel-divider {
+      width: 1px;
+      height: 22px;
+      background: #334155;
+      margin: 0 4px;
+    }
+    .state-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .state-btn:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+    .state-btn.active {
+      background: #8b5cf6;
+      border-color: #a78bfa;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
+    }
+    .scene-picker {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .scene-picker:hover, .scene-picker:focus {
+      border-color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>LearnItVisualEngine</h1>
+      <span class="badge">AI Scene Viewer</span>
+
+      <!-- Scene Quick Selector -->
+      <select id="scene-select" class="scene-picker" title="Switch Demonstration Scene">
+        <option value="area_under_surface">Multivariable: Area & Volume Under Surface</option>
+        <option value="growing_rectangle">Calculus: Product Rule & Growing Rectangle</option>
+        <option value="fourier_series">Fourier Series: Harmonic Wave Synthesis</option>
+        <option value="optics_lens">Optics: Thin Convex Lens Ray Tracing</option>
+        <option value="ml_overfitting">ML: Overfitting & Bias-Variance Tradeoff</option>
+        <option value="spring_oscillator">Physics: Damped Harmonic Oscillator</option>
+      </select>
+    </div>
+
+    <!-- Telemetry HUD in Header (Zero Overlap with Visuals) -->
+    <div class="header-hud">
+      <span>Scene: <span id="hud-scene-title" class="val">Loading...</span></span>
+      <span class="hud-sep">•</span>
+      <span>Entities: <span id="hud-entity-count" class="val">0</span></span>
+      <span class="hud-sep">•</span>
+      <span>FPS: <span id="hud-fps" class="val" style="color: #4ade80;">60.0</span></span>
+    </div>
+
+    <div class="nav-links">
+      <a href="/examples/ml_lab.html">🤖 AI Curves</a>
+      <a href="/examples/math_lab.html">📐 Math Lab</a>
+      <a href="/examples/pressure_waves.html">🌊 Pressure Waves</a>
+      <a href="/examples/index.html">⚙️ Piston & Orbit</a>
+    </div>
+  </header>
+
+  <main class="viewport-container">
+    <canvas id="stage"></canvas>
+
+    <!-- Animation & Pedagogical State Controller Panel -->
+    <div class="states-panel" id="states-bar">
+      <button id="btn-animate" class="anim-btn" title="Toggle real-time breathing animation">
+        <span class="icon">▶</span>
+        <span id="anim-label">Animate Growth</span>
+      </button>
+
+      <button id="btn-auto-tour" class="anim-btn secondary" title="Automatically step through pedagogical explanations">
+        <span class="icon">🔄</span>
+        <span>Auto-Tour</span>
+      </button>
+
+      <div class="panel-divider"></div>
+
+      <span style="font-size: 0.75rem; color: #94a3b8; margin-right: 2px;">Tutor State:</span>
+      <div id="states-container" style="display: flex; gap: 8px; align-items: center;"></div>
+    </div>
+  </main>
+
+  <script type="module" src="./scene_viewer.ts"></script>
+</body>
+</html>

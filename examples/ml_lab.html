@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnItVisualEngine - Overfitting & Underfitting (AI Lab)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #050814;
+      color: #f1f5f9;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #0b1120;
+      border-bottom: 1px solid #1e293b;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .badge-ai {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(56, 189, 248, 0.2));
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      color: #c084fc;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+    .nav-links a {
+      color: #94a3b8;
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+    .nav-links a:hover {
+      color: #f8fafc;
+      border-color: #334155;
+    }
+    .nav-links a.active {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+    .viewport-container {
+      flex: 1;
+      position: relative;
+      background: #030611;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hud {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: #94a3b8;
+      pointer-events: none;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      min-width: 260px;
+    }
+    .hud .title {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #f8fafc;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hud .state-badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .state-underfit {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+    .state-optimal {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+    .state-overfit {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    .params-panel {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: 8px;
+      padding: 16px;
+      width: 320px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
+    }
+    .panel-section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .presets-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .preset-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f1f5f9;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .preset-btn small {
+      font-size: 0.65rem;
+      color: #94a3b8;
+      font-weight: 400;
+    }
+    .preset-btn:hover {
+      background: #334155;
+      border-color: #64748b;
+    }
+    .preset-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+    .param-group {
+      margin-bottom: 12px;
+    }
+    .param-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .param-label span.val {
+      color: #38bdf8;
+      font-family: ui-monospace, monospace;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 4px;
+      background: #334155;
+      border-radius: 2px;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
+      transition: transform 0.1s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .action-btn {
+      flex: 1;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f1f5f9;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .action-btn:hover {
+      background: #334155;
+      border-color: #64748b;
+    }
+    .action-btn.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .action-btn.primary:hover {
+      background: #0369a1;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .checkbox-row input {
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+    .legend {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #1e293b;
+      font-size: 0.72rem;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .legend-line {
+      width: 14px;
+      height: 3px;
+      border-radius: 1px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>LearnItVisualEngine</h1>
+      <span class="badge-ai">🤖 AI / Machine Learning Lab</span>
+    </div>
+    <div class="nav-links">
+      <a href="/examples/ml_lab.html" class="active">🤖 AI Curves</a>
+      <a href="/examples/math_lab.html">📐 Math Lab</a>
+      <a href="/examples/pressure_waves.html">🌊 Pressure Waves</a>
+      <a href="/examples/index.html">⚙️ Piston & Orbit</a>
+      <a href="/examples/scene_viewer.html?scene=spring_oscillator">🎬 Scene Viewer</a>
+    </div>
+  </header>
+
+  <div class="viewport-container">
+    <canvas id="stage"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="title">
+        <span>Model Diagnostics</span>
+        <span class="state-badge state-optimal" id="hudStateBadge">Sweet Spot</span>
+      </div>
+      <div>Complexity (Degree): <span id="hudDegree" class="val" style="color: #38bdf8; font-weight:700;">3</span></div>
+      <div>Training Loss (MSE): <span id="hudTrainMSE" class="val" style="color: #60a5fa; font-weight:700;">0.042</span></div>
+      <div>Validation Loss (MSE): <span id="hudTestMSE" class="val" style="color: #f87171; font-weight:700;">0.058</span></div>
+      <div>L2 Penalty (λ): <span id="hudLambda" class="val" style="color: #c084fc; font-weight:700;">0.000</span></div>
+      <div style="margin-top: 6px; font-size: 0.72rem; color: #64748b;" id="hudDiagnosis">
+        Captures signal without fitting noise.
+      </div>
+    </div>
+
+    <div class="params-panel">
+      <div class="panel-section-title">Educational Presets</div>
+      <div class="presets-grid">
+        <button class="preset-btn" id="btnUnderfit">
+          <span>🔴 Underfitting</span>
+          <small>Degree 1 (High Bias)</small>
+        </button>
+        <button class="preset-btn active" id="btnOptimal">
+          <span>🟢 Optimal Fit</span>
+          <small>Degree 3 (Balanced)</small>
+        </button>
+        <button class="preset-btn" id="btnOverfit">
+          <span>🟣 Overfitting</span>
+          <small>Degree 12 (High Var)</small>
+        </button>
+        <button class="preset-btn" id="btnRidge">
+          <span>🛡️ Regularized</span>
+          <small>Degree 12 + Ridge L2</small>
+        </button>
+      </div>
+
+      <div class="panel-section-title">Hyperparameters</div>
+
+      <div class="param-group">
+        <div class="param-label">
+          <span>Polynomial Degree (d)</span>
+          <span class="val" id="lblDegree">3</span>
+        </div>
+        <input type="range" id="sliderDegree" min="1" max="14" step="1" value="3" />
+      </div>
+
+      <div class="param-group">
+        <div class="param-label">
+          <span>L2 Regularization (λ)</span>
+          <span class="val" id="lblLambda">0.000</span>
+        </div>
+        <input type="range" id="sliderLambda" min="0" max="0.1" step="0.001" value="0" />
+      </div>
+
+      <div class="param-group">
+        <div class="param-label">
+          <span>Training Samples (N)</span>
+          <span class="val" id="lblSamples">16</span>
+        </div>
+        <input type="range" id="sliderSamples" min="8" max="40" step="2" value="16" />
+      </div>
+
+      <div class="param-group">
+        <div class="param-label">
+          <span>Noise Level (σ)</span>
+          <span class="val" id="lblNoise">0.20</span>
+        </div>
+        <input type="range" id="sliderNoise" min="0.05" max="0.5" step="0.05" value="0.2" />
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="chkTestPoints" checked />
+        <span>Show Test Data Points</span>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="chkResiduals" checked />
+        <span>Show Residual Error Stems</span>
+      </label>
+
+      <div class="btn-row">
+        <button class="action-btn primary" id="btnResample">🎲 Resample Data</button>
+        <button class="action-btn" id="btnToggleRenderer">Renderer: Canvas 2D</button>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-line" style="background: #22c55e;"></div>
+          <span>True Function f(x) (Ground Truth)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background: #38bdf8; box-shadow: 0 0 6px #38bdf8;"></div>
+          <span>Training Data Points (Sampled)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="border: 2px solid #ec4899; background: transparent;"></div>
+          <span>Held-Out Test Points (Validation)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-line" style="background: #f43f5e;"></div>
+          <span>Model Prediction f̂(x) (Polynomial)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-line" style="background: #60a5fa;"></div>
+          <span>Training Loss Curve (on Right Graph)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-line" style="background: #ef4444;"></div>
+          <span>Test / Generalization Loss (U-Shape)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./ml_lab.ts"></script>
+</body>
+</html>

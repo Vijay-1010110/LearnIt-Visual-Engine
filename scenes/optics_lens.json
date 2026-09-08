@@ -1,0 +1,295 @@
+{
+  "version": "1.0",
+  "id": "optics_lens",
+  "title": "Convex Lens Light Ray Refraction & Image Formation",
+  "description": "Demonstrates thin lens refraction rules: parallel ray refracts through focus, central ray passes straight, forming real inverted image at 2f.",
+  "dimensions": {
+    "width": 800,
+    "height": 320
+  },
+  "backgroundColor": "transparent",
+  "entities": [
+    {
+      "id": "optical_axis",
+      "primitives": [
+        {
+          "type": "line",
+          "start": [40, 160],
+          "end": [760, 160],
+          "color": "#475569",
+          "width": 1.5,
+          "dash": [8, 5]
+        },
+        {
+          "type": "line",
+          "start": [160, 153],
+          "end": [160, 167],
+          "color": "#94a3b8",
+          "width": 2
+        },
+        {
+          "type": "line",
+          "start": [280, 151],
+          "end": [280, 169],
+          "color": "#f59e0b",
+          "width": 2.5
+        },
+        {
+          "type": "line",
+          "start": [520, 151],
+          "end": [520, 169],
+          "color": "#f59e0b",
+          "width": 2.5
+        },
+        {
+          "type": "line",
+          "start": [640, 153],
+          "end": [640, 167],
+          "color": "#94a3b8",
+          "width": 2
+        }
+      ]
+    },
+    {
+      "id": "lens_body",
+      "transform": { "position": [400, 160] },
+      "primitives": [
+        {
+          "type": "rectangle",
+          "width": 26,
+          "height": 220,
+          "cornerRadius": 13,
+          "fill": "rgba(56, 189, 248, 0.22)",
+          "stroke": "#38bdf8",
+          "strokeWidth": 2.5,
+          "anchor": [0.5, 0.5]
+        }
+      ]
+    },
+    {
+      "id": "label_lens",
+      "transform": { "position": [400, 18] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Convex Lens",
+          "fontSize": 20,
+          "fontWeight": "700",
+          "color": "#38bdf8",
+          "align": "center",
+          "baseline": "middle"
+        }
+      ]
+    },
+    {
+      "id": "focus_f1",
+      "transform": { "position": [280, 160] },
+      "primitives": [
+        {
+          "type": "circle",
+          "radius": 5.5,
+          "fill": "#f59e0b",
+          "stroke": "#ffffff",
+          "strokeWidth": 1.5
+        }
+      ]
+    },
+    {
+      "id": "label_focus_f1",
+      "transform": { "position": [280, 184] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "F₁ (f)",
+          "fontSize": 17,
+          "fontWeight": "700",
+          "color": "#fbbf24",
+          "baseline": "top",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "label_dist_2f_left",
+      "transform": { "position": [160, 184] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "2f",
+          "fontSize": 17,
+          "fontWeight": "700",
+          "color": "#e2e8f0",
+          "baseline": "top",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "focus_f2",
+      "transform": { "position": [520, 160] },
+      "primitives": [
+        {
+          "type": "circle",
+          "radius": 5.5,
+          "fill": "#f59e0b",
+          "stroke": "#ffffff",
+          "strokeWidth": 1.5
+        }
+      ]
+    },
+    {
+      "id": "label_focus_f2",
+      "transform": { "position": [520, 184] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "F₂ (f)",
+          "fontSize": 17,
+          "fontWeight": "700",
+          "color": "#fbbf24",
+          "baseline": "top",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "label_dist_2f_right",
+      "transform": { "position": [640, 184] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "2f",
+          "fontSize": 17,
+          "fontWeight": "700",
+          "color": "#e2e8f0",
+          "baseline": "top",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "object_arrow",
+      "primitives": [
+        {
+          "type": "arrow",
+          "start": [160, 160],
+          "end": [160, 65],
+          "color": "#4ade80",
+          "width": 4,
+          "headLength": 14
+        }
+      ]
+    },
+    {
+      "id": "label_object",
+      "transform": { "position": [160, 36] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Object (dₒ = 2f)",
+          "fontSize": 20,
+          "fontWeight": "700",
+          "color": "#4ade80",
+          "align": "center",
+          "baseline": "bottom"
+        }
+      ]
+    },
+    {
+      "id": "ray1_incident",
+      "primitives": [
+        {
+          "type": "line",
+          "start": [160, 65],
+          "end": [400, 65],
+          "color": "#ef4444",
+          "width": 3
+        }
+      ]
+    },
+    {
+      "id": "ray1_refracted",
+      "primitives": [
+        {
+          "type": "line",
+          "start": [400, 65],
+          "end": [640, 255],
+          "color": "#ef4444",
+          "width": 3
+        }
+      ]
+    },
+    {
+      "id": "ray2_central",
+      "primitives": [
+        {
+          "type": "line",
+          "start": [160, 65],
+          "end": [640, 255],
+          "color": "#c084fc",
+          "width": 3
+        }
+      ]
+    },
+    {
+      "id": "image_arrow",
+      "primitives": [
+        {
+          "type": "arrow",
+          "start": [640, 160],
+          "end": [640, 255],
+          "color": "#f87171",
+          "width": 4,
+          "headLength": 14
+        }
+      ]
+    },
+    {
+      "id": "label_image",
+      "transform": { "position": [640, 280] },
+      "primitives": [
+        {
+          "type": "text",
+          "text": "Real Image (dᵢ = 2f)",
+          "fontSize": 20,
+          "fontWeight": "700",
+          "color": "#f87171",
+          "align": "center",
+          "baseline": "top"
+        }
+      ]
+    }
+  ],
+  "states": {
+    "default": {
+      "name": "All Light Rays",
+      "overrides": {
+        "ray1_incident": { "opacity": 1.0 },
+        "ray1_refracted": { "opacity": 1.0 },
+        "ray2_central": { "opacity": 1.0 },
+        "image_arrow": { "opacity": 1.0 },
+        "label_image": { "opacity": 1.0 }
+      }
+    },
+    "ray1_only": {
+      "name": "Parallel Ray (F₁)",
+      "overrides": {
+        "ray1_incident": { "opacity": 1.0 },
+        "ray1_refracted": { "opacity": 1.0 },
+        "ray2_central": { "opacity": 0.15 },
+        "image_arrow": { "opacity": 0.3 },
+        "label_image": { "opacity": 0.3 }
+      }
+    },
+    "ray2_only": {
+      "name": "Central Ray (Undeviated)",
+      "overrides": {
+        "ray1_incident": { "opacity": 0.15 },
+        "ray1_refracted": { "opacity": 0.15 },
+        "ray2_central": { "opacity": 1.0 },
+        "image_arrow": { "opacity": 0.3 },
+        "label_image": { "opacity": 0.3 }
+      }
+    }
+  }
+}

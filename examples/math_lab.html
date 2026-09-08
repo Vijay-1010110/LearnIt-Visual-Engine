@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnItVisualEngine - Interactive Math Lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #080c14;
+      color: #f1f5f9;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      padding: 4px;
+      border-radius: 8px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      color: #f8fafc;
+    }
+    .tab-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+    .nav-links a {
+      color: #94a3b8;
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+    .nav-links a:hover {
+      color: #f8fafc;
+      border-color: #334155;
+    }
+    .viewport-container {
+      flex: 1;
+      position: relative;
+      background: #03060f;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hud {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: #94a3b8;
+      pointer-events: none;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      min-width: 220px;
+    }
+    .hud .val {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+    .hud .val-good {
+      color: #4ade80;
+    }
+    .params-panel {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: 8px;
+      padding: 16px;
+      width: 300px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
+    }
+    .param-group {
+      margin-bottom: 12px;
+    }
+    .param-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .param-slider {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .btn-preset {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 6px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .btn-preset:hover {
+      background: #334155;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .btn-action {
+      width: 100%;
+      background: #0284c7;
+      border: 1px solid #38bdf8;
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.15s;
+    }
+    .btn-action:hover {
+      background: #0369a1;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+    select {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>LearnItVisualEngine</h1>
+      <div class="tabs">
+        <button id="tab-integral" class="tab-btn active">∫ 2D Curve</button>
+        <button id="tab-complex" class="tab-btn">ℂ Complex Plane & LaTeX</button>
+        <button id="tab-surface" class="tab-btn">🧊 3D Surface</button>
+        <button id="tab-fourier" class="tab-btn">🌊 Fourier Series</button>
+        <button id="tab-rectangle" class="tab-btn">🔲 Growing Rect</button>
+        <button id="tab-vectors" class="tab-btn">↗ Vectors</button>
+        <button id="tab-matrices" class="tab-btn">[M] Matrix</button>
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 4px; background: rgba(15, 23, 42, 0.6); padding: 3px 6px; border-radius: 6px; border: 1px solid #334155;">
+        <span style="font-size: 0.72rem; color: #94a3b8; margin-right: 2px;">Renderer:</span>
+        <button id="btn-canvas" class="tab-btn active" style="padding: 3px 8px; font-size: 0.75rem;">Canvas 2D</button>
+        <button id="btn-webgl" class="tab-btn" style="padding: 3px 8px; font-size: 0.75rem;">WebGL 2.0</button>
+      </div>
+
+      <div class="nav-links">
+        <a href="/examples/ml_lab.html">🤖 AI Curves</a>
+        <a href="/examples/pressure_waves.html">🌊 Pressure Waves</a>
+        <a href="/examples/index.html">⚙️ Piston & Orbit</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="viewport-container">
+    <canvas id="stage"></canvas>
+
+    <div class="hud" id="telemetry-hud">
+      <div>Renderer: <span id="hud-backend" class="val">Canvas 2D</span></div>
+      <div>FPS: <span id="hud-fps" class="val val-good">60.0</span></div>
+      <div>Frame Time: <span id="hud-frame-time" class="val">0.3 ms</span></div>
+      <div>Active Module: <span id="hud-module" class="val" style="color: #f59e0b;">Calculus: Riemann Sums</span></div>
+      <div id="hud-extra" style="margin-top: 6px; padding-top: 6px; border-top: 1px solid #334155;">
+        Subdivisions: <span class="val">16 rectangles</span>
+      </div>
+    </div>
+
+    <!-- Dynamic Parameters Panel -->
+    <div class="params-panel" id="controls-panel">
+      <!-- Content populated dynamically based on active tab -->
+    </div>
+  </main>
+
+  <script type="module" src="./math_lab.ts"></script>
+</body>
+</html>

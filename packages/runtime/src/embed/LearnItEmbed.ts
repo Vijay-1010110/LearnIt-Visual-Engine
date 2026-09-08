@@ -7,6 +7,8 @@ import { VisualScene, createVisualScene } from '../controller/VisualScene';
 import { CourseIR, CourseRunnerOptions } from '../course/CourseIR';
 import { CourseRunner } from '../course/CourseRunner';
 import { PrimitiveRegistry, PrimitiveFactory, DrawHandler } from '../primitives/PrimitiveRegistry';
+import { AssetLibrary } from '../assets/AssetLibrary';
+import type { AssetModelDefinition } from '../assets/AssetModels';
 
 export interface EmbedOptions {
   scene: SceneIR | string;
@@ -285,6 +287,18 @@ export class LearnItSDK {
     drawHandler?: DrawHandler
   ): void {
     PrimitiveRegistry.register(type, factory, drawHandler);
+  }
+
+  /**
+   * Reference to the built-in Asset Library.
+   */
+  public readonly assets = AssetLibrary;
+
+  /**
+   * Registers a custom vector model into the Asset Library.
+   */
+  public registerAssetModel(def: AssetModelDefinition): void {
+    AssetLibrary.register(def);
   }
 }
 

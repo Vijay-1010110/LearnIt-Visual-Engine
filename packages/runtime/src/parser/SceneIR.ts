@@ -59,6 +59,23 @@ export interface SceneIRPolygon {
   opacity?: number;
 }
 
+export interface SceneIRAsset {
+  type: 'asset';
+  model: string;
+  scale?: number | [number, number];
+  scaleX?: number;
+  scaleY?: number;
+  color?: string;
+  secondaryColor?: string;
+  strokeColor?: string;
+  strokeWidth?: number;
+  flipX?: boolean;
+  flipY?: boolean;
+  wireframe?: boolean;
+  opacity?: number;
+  [key: string]: any;
+}
+
 export interface SceneIRCustom {
   type: string;
   [key: string]: any;
@@ -71,6 +88,7 @@ export type SceneIRPrimitive =
   | SceneIRArrow
   | SceneIRText
   | SceneIRPolygon
+  | SceneIRAsset
   | SceneIRCustom;
 
 export interface SceneIREntity {
@@ -86,6 +104,7 @@ export interface SceneIREntity {
   opacity?: number;
   visible?: boolean;
   primitives?: SceneIRPrimitive[];
+  asset?: string | (Omit<SceneIRAsset, 'type'> & { type?: 'asset' });
 }
 
 export interface SceneIRRelationship {

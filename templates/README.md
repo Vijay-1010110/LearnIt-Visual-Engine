@@ -11,6 +11,8 @@ Welcome to the **LearnIt Visual Engine & LearnHub LMS Authoring Toolkit**. This 
 | [`templates/course_template.json`](./course_template.json) | **Course Blueprint** | Copy-pasteable course schema containing chapters, lessons, and steps. |
 | [`templates/scene_template.json`](./scene_template.json) | **Scene IR Blueprint** | Copy-pasteable 2D virtual coordinate canvas with calibrated typography. |
 | [`scenes/momentum_collision.json`](../scenes/momentum_collision.json) | **Working Example** | Complete physics simulation demonstrating elastic collision and momentum conservation. |
+| [`scenes/asset_showcase.json`](../scenes/asset_showcase.json) | **Asset Showcase** | Interactive exhibition of all 10 built-in STEM models (`car`, `bicycle`, `cart`, `rocket`, `pendulum`, etc.). |
+| [`docs/ASSET_LIBRARY.md`](../docs/ASSET_LIBRARY.md) | **Asset Docs** | Complete catalog of models, aliases, parameter ranges, and custom registration. |
 
 ---
 
@@ -106,6 +108,7 @@ Before submitting a new course or lesson:
 - [ ] All diagram text labels positioned in dedicated entities (`transform.position: [x, y]`).
 - [ ] Diagram text sizes between $16\text{px}$ and $20\text{px}$ bold (Viewer's Eye Rule).
 - [ ] Canvas `backgroundColor` is `'transparent'`.
+- [ ] Physical apparatus pulled from the Asset Library (`"asset": "car"`, `"cart"`, `"rocket"`, etc.) instead of manually assembled.
 - [ ] Step 1 explores without quiz questions; Step 2 asks an active prediction question.
 - [ ] Short options formatted in 2x2 grid; sentence options stacked vertically.
 - [ ] `npx vitest run` passes 100% green.

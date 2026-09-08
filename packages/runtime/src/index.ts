@@ -9,3 +9,4 @@ export * from './camera';
 export * from './ai';
 export * from './course';
 export * from './embed';
+export * from './assets';

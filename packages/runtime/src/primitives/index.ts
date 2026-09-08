@@ -10,3 +10,4 @@ export * from './PrimitiveRegistry';
 export * from './CoordinatePlane';
 export * from './ComplexPlane';
 export * from './MathTex';
+export * from './Asset';

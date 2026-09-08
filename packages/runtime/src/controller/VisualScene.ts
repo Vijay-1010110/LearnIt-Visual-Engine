@@ -22,6 +22,7 @@ import { Particles, ParticlesOptions } from '../primitives/Particles';
 import { CoordinatePlane, CoordinatePlaneOptions } from '../primitives/CoordinatePlane';
 import { ComplexPlane, ComplexPlaneOptions } from '../primitives/ComplexPlane';
 import { MathTex, MathTexOptions, LatexOverlayManager } from '../primitives/MathTex';
+import { Asset, AssetOptions } from '../primitives/Asset';
 import { IRenderer } from '../renderers/IRenderer';
 import { Canvas2DRenderer } from '../renderers/Canvas2DRenderer';
 
@@ -134,6 +135,13 @@ export class VisualScene {
   public particles(options: ParticlesOptions & { name?: string }): FluentEntity {
     const entity = this.scene.createEntity(options.name ?? 'Particles');
     const prim = new Particles(options);
+    entity.addPrimitive(prim);
+    return new FluentEntity(entity);
+  }
+
+  public asset(model: string, options: AssetOptions & { name?: string } = {}): FluentEntity {
+    const entity = this.scene.createEntity(options.name ?? `Asset_${model}`);
+    const prim = new Asset({ ...options, model });
     entity.addPrimitive(prim);
     return new FluentEntity(entity);
   }

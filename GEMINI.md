@@ -29,6 +29,10 @@ This file defines the project-specific rules and instructions for Antigravity co
      - `16–17px` bold for ticks/distances ($2f, f$) $\to \approx 12.5 - 13.5\text{px}$ on screen.
      - `18–20px` bold for primary labels ($F_1, F_2$, Object, Real Image, Convex Lens) $\to \approx 14 - 16\text{px}$ on screen.
    - Every label must be placed in a dedicated entity with `transform.position: [x, y]` offset $16\text{--}24\text{px}$ from geometric vertices. Never leave text at $(0, 0)$.
+7. **Built-in STEM Asset Library:**
+   - When building courses involving vehicles, machinery, dynamics carts, rockets, oscillators, or laboratory apparatus, always pull from the built-in Asset Library: `"asset": "car"`, `"bicycle"` (`"cycle"`), `"cart"` (`"toy"`), `"rocket"`, `"pendulum"`, `"pulley"`, `"spring_mass"` (`"spring"`), `"beaker"`, `"battery"`, or `"telescope"`.
+   - Never assemble dozens of low-level lines/circles for standard physical apparatus.
+   - Refer to [`docs/ASSET_LIBRARY.md`](file:///d:/Antigravity%20projects/LearnIt%20visual%20Engine/docs/ASSET_LIBRARY.md) and [`scenes/asset_showcase.json`](file:///d:/Antigravity%20projects/LearnIt%20visual%20Engine/scenes/asset_showcase.json).
 
 ---
 
@@ -38,8 +42,9 @@ This file defines the project-specific rules and instructions for Antigravity co
 - **Entity Transforms:** Primitives using absolute scene coordinates must have entity `transform.position: [0, 0]`. Text primitives render at `(0, 0)`, so position text entities using `transform.position: [x, y]`.
 - **Dedicated Text Entities:** Never embed text primitives in root `[0, 0]` entities unless intentionally at origin. Always position text labels using dedicated entities.
 - **Authoring Blueprints:** When creating new courses or lessons, always use [`templates/course_template.json`](file:///d:/Antigravity%20projects/LearnIt%20visual%20Engine/templates/course_template.json) and [`templates/scene_template.json`](file:///d:/Antigravity%20projects/LearnIt%20visual%20Engine/templates/scene_template.json), following the guide in [`templates/README.md`](file:///d:/Antigravity%20projects/LearnIt%20visual%20Engine/templates/README.md).
+- **Asset Library:** Use `AssetLibrary.get()`, `AssetLibrary.register()`, `scene.asset()`, or `{ "type": "asset", "model": "..." }`.
 - **Testing & Verification:**
-  - Run `npx vitest run` to ensure all 108 unit tests pass.
+  - Run `npx vitest run` to ensure all 124 unit tests pass.
   - Run `npm run build` to verify library bundles and dist assets compile without errors.
 
 Refer to [`AGENTS.md`](file:///d:/Antigravity%20projects/LearnIt%20visual%20Engine/AGENTS.md) and [`docs/COURSE_DESIGN_AND_UI_PHILOSOPHY.md`](file:///d:/Antigravity%20projects/LearnIt%20visual%20Engine/docs/COURSE_DESIGN_AND_UI_PHILOSOPHY.md) for full architectural specifications.

@@ -129,7 +129,7 @@ Choose the options layout according to the content length:
 3. **No Unused Telemetry / Debug Elements:**
    - Never render debug text (such as "✦ Interactive Physics Engine") in learner-facing views.
    - All internal telemetry goes to the Inspector Drawer (`🛠 Dev`).
-4. **All 103 Unit Tests Must Remain Passing:**
+4. **All 124 Unit Tests Must Remain Passing:**
    - Always run `npx vitest run` before completing any changes.
    - Always verify the production bundles build cleanly with `npm run build`.
 5. **Diagram Text Legibility & Dedicated Entities:**
@@ -137,6 +137,10 @@ Choose the options layout according to the content length:
    - Every label must be its own dedicated entity with `transform.position: [x, y]`.
    - Standardize virtual scene coordinates to $800 \times 320\text{--}360$ (canvas container height $\ge 260\text{px}$).
    - Font sizes must be calibrated between $16\text{px}$ and $20\text{px}$ bold (effective on-screen $13\text{--}16\text{px}$): comfortably legible at normal reading distance without squinting, yet never oversized or clunky ($> 22\text{px}$).
+6. **Use Built-in STEM Asset Library:**
+   - Never stitch dozens of low-level circles, lines, or polygons to build common STEM objects.
+   - Use the high-fidelity built-in Asset Library: `"asset": "car"`, `"bicycle"`, `"cart"`, `"rocket"`, `"pendulum"`, `"pulley"`, `"spring_mass"`, `"beaker"`, `"battery"`, or `"telescope"`.
+   - Models scale smoothly, compute their own physical bounds, and support high-contrast theme styling and custom options.
 
 ---
 
@@ -145,6 +149,7 @@ Choose the options layout according to the content length:
 - [ ] Does Step 1 provide an intuitive, exploratory mental model?
 - [ ] Does Step 2 ask an active prediction question *before* giving the answer?
 - [ ] Is the visual mounted inline with `backgroundColor: "transparent"`?
+- [ ] Are common STEM models pulled from the Asset Library (`"asset": "car"`, etc.)?
 - [ ] Is diagram text comfortable to the viewer's eye (16–20px virtual, 13–16px effective on screen) and never microscopic or clumsy?
 - [ ] Are all diagram text labels placed in dedicated positioned entities (never overlapping at (0,0))?
 - [ ] Are short numerical options arranged in a 2x2 grid, and sentence options stacked vertically?
@@ -165,6 +170,8 @@ When authoring new courses, chapters, or lessons, **always** use the standardize
    Standard $800 \times 320$ virtual canvas, transparent background, and dedicated positioned text entities.
 3. **Working Physics Example:** [`scenes/momentum_collision.json`](file:///d:/Antigravity%20projects/LearnIt%20visual%20Engine/scenes/momentum_collision.json)  
    Fully operational elastic collision reference scene with pucks, velocity vectors, and center of mass.
-4. **Authoring Guide & Typography Cheat Sheet:** [`templates/README.md`](file:///d:/Antigravity%20projects/LearnIt%20visual%20Engine/templates/README.md)  
+4. **STEM Asset Library Catalog:** [`docs/ASSET_LIBRARY.md`](file:///d:/Antigravity%20projects/LearnIt%20visual%20Engine/docs/ASSET_LIBRARY.md) & [`scenes/asset_showcase.json`](file:///d:/Antigravity%20projects/LearnIt%20visual%20Engine/scenes/asset_showcase.json)  
+   Complete catalog of 10 built-in vector models (`car`, `bicycle`, `cart`, `rocket`, `pendulum`, `pulley`, `spring_mass`, `beaker`, `battery`, `telescope`) with parameter guides.
+5. **Authoring Guide & Typography Cheat Sheet:** [`templates/README.md`](file:///d:/Antigravity%20projects/LearnIt%20visual%20Engine/templates/README.md)  
    Complete guide covering typography calibration, options layout matrix, and anti-patterns.
 

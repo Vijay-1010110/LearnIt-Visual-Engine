@@ -6,6 +6,7 @@ import { Arrow } from './Arrow';
 import { TextLabel } from './TextLabel';
 import { Polygon } from './Polygon';
 import { MathTex } from './MathTex';
+import { Asset } from './Asset';
 
 export type PrimitiveFactory<T extends Primitive = Primitive> = (def: any) => T | null;
 export type DrawHandler<T extends Primitive = Primitive> = (ctx: CanvasRenderingContext2D, primitive: T, dpr: number) => void;
@@ -94,6 +95,8 @@ export class PrimitiveRegistry {
       align: def.align,
       opacity: def.opacity
     }));
+
+    PrimitiveRegistry.register('asset', (def: any) => new Asset(def));
   }
 
   public static register(type: string, registration: PrimitiveRegistration | PrimitiveFactory): void {

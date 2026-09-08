@@ -4,6 +4,7 @@ import { FluentEntity } from '../controller/FluentEntity';
 import { SceneIR, SceneIREntity, SceneIRPrimitive } from './SceneIR';
 import { PrimitiveRegistry, PrimitiveFactory, DrawHandler } from '../primitives/PrimitiveRegistry';
 import { Primitive } from '../primitives/Primitive';
+import { Asset } from '../primitives/Asset';
 
 export interface ParsedSceneResult {
   scene: Scene;
@@ -68,6 +69,15 @@ export class SceneParser {
           if (prim) {
             entity.addPrimitive(prim);
           }
+        }
+      }
+
+      // Attach entity-level shorthand asset
+      if (def.asset) {
+        if (typeof def.asset === 'string') {
+          entity.addPrimitive(new Asset({ model: def.asset }));
+        } else if (typeof def.asset === 'object') {
+          entity.addPrimitive(new Asset(def.asset as any));
         }
       }
 

@@ -446,6 +446,54 @@
             ]
           }
         ]
+      },
+      {
+        "id": "ch5",
+        "title": "Chapter 5: STEM Asset Fleet & Physical Models",
+        "description": "Explore reusable vector assets: vehicles, dynamics carts, rockets, oscillators, and lab glassware.",
+        "lessons": [
+          {
+            "id": "les_5_1",
+            "title": "Lesson 5.1: High-Level Vector Models & Laboratory Apparatus",
+            "duration": "8 min",
+            "steps": [
+              {
+                "id": "step_5_1_1",
+                "title": "The Reusable Asset Library",
+                "stepType": "explore",
+                "sceneUrl": "/scenes/asset_showcase.json",
+                "initialState": "default",
+                "controls": true,
+                "caption": "Figure 5.1: Built-in STEM Asset Fleet — Scalable vector models rendered without pixelation.",
+                "narrative": "Building complex physics and engineering simulations no longer requires manually positioning dozens of primitive lines and polygons.\n\nLearnIt Visual Engine provides a built-in **Asset Library** containing pre-built, theme-aware vector models: aerodynamic cars, spoked bicycles, dynamics carts, staged rockets, hanging pendulums, pulleys, springs, graduated beakers, batteries, and refractor telescopes.",
+                "guidance": "Observe the 10 pre-built vector models above. Each model automatically computes its physical bounding box and scales cleanly to any container resolution."
+              },
+              {
+                "id": "step_5_1_2",
+                "title": "Configurable Physical Properties",
+                "stepType": "predict",
+                "sceneUrl": "/scenes/asset_showcase.json",
+                "initialState": "default",
+                "controls": true,
+                "caption": "Figure 5.2: Model Parameterization & Declarative Control",
+                "narrative": "Every asset model is deeply customizable through simple declarative parameters (such as thrust on rockets, angle on pendulums, or chargeLevel on batteries).\n\nWhich built-in asset model provides a configurable fillLevel parameter (from 0.0 to 1.0) to simulate dynamic fluid volume and meniscus curvature?",
+                "checkpoint": {
+                  "id": "cp_5_1",
+                  "title": "Fluid Container Parameter Challenge",
+                  "prompt": "Which built-in asset model supports dynamic fluid volume and meniscus simulation via fillLevel?",
+                  "isGrid2x2": true,
+                  "options": [
+                    { "id": "opt_5a", "label": "beaker", "correct": true },
+                    { "id": "opt_5b", "label": "rocket", "correct": false },
+                    { "id": "opt_5c", "label": "pendulum", "correct": false },
+                    { "id": "opt_5d", "label": "battery", "correct": false }
+                  ],
+                  "explanation": "The beaker model features a parameterized fillLevel (0.0 to 1.0) along with customizable fluid tint color, liquid opacity, and meniscus surface curvature—making fluid mechanics and chemistry visual setups effortless!"
+                }
+              }
+            ]
+          }
+        ]
       }
     ]
   }

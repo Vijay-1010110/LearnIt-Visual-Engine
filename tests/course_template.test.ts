@@ -26,11 +26,23 @@ describe('Course & Scene Template Validation Suite', () => {
     expect(res.entityMap.size).toBeGreaterThan(0);
   });
 
+  it('parses scenes/asset_showcase.json cleanly', () => {
+    const raw = readFileSync(resolve(__dirname, '../scenes/asset_showcase.json'), 'utf-8');
+    const json = JSON.parse(raw);
+    expect(json.dimensions.width).toBe(800);
+    expect(json.dimensions.height).toBe(340);
+    expect(json.backgroundColor).toBe('transparent');
+
+    const res = SceneParser.parse(json);
+    expect(res.entityMap.size).toBeGreaterThan(0);
+  });
+
   it('enforces the Viewer\'s Eye Rule for typography on templates', () => {
     const files = [
       '../templates/scene_template.json',
       '../scenes/momentum_collision.json',
-      '../scenes/optics_lens.json'
+      '../scenes/optics_lens.json',
+      '../scenes/asset_showcase.json'
     ];
 
     for (const relPath of files) {
@@ -38,15 +50,17 @@ describe('Course & Scene Template Validation Suite', () => {
       const json = JSON.parse(raw);
 
       for (const entity of json.entities) {
-        for (const prim of entity.primitives) {
-          if (prim.type === 'text') {
-            // Must be calibrated between 16px and 22px
-            expect(prim.fontSize).toBeGreaterThanOrEqual(16);
-            expect(prim.fontSize).toBeLessThanOrEqual(22);
-            // Must be bold
-            expect(prim.fontWeight).toBeDefined();
-            // Entity must have dedicated transform position
-            expect(entity.transform?.position).toBeDefined();
+        if (entity.primitives) {
+          for (const prim of entity.primitives) {
+            if (prim.type === 'text') {
+              // Must be calibrated between 16px and 22px
+              expect(prim.fontSize).toBeGreaterThanOrEqual(16);
+              expect(prim.fontSize).toBeLessThanOrEqual(22);
+              // Must be bold
+              expect(prim.fontWeight).toBeDefined();
+              // Entity must have dedicated transform position
+              expect(entity.transform?.position).toBeDefined();
+            }
           }
         }
       }

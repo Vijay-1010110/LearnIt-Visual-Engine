@@ -141,6 +141,19 @@ Choose the options layout according to the content length:
    - Never stitch dozens of low-level circles, lines, or polygons to build common STEM objects.
    - Use the high-fidelity built-in Asset Library: `"asset": "car"`, `"bicycle"`, `"cart"`, `"rocket"`, `"pendulum"`, `"pulley"`, `"spring_mass"`, `"beaker"`, `"battery"`, or `"telescope"`.
    - Models scale smoothly, compute their own physical bounds, and support high-contrast theme styling and custom options.
+7. **Mandatory Engine-Only Visual Invariant (Zero External Canvas Bypasses):**
+   - **ALL visuals MUST be engine-dependent scenes** (`.json` IR loaded and rendered via `LearnItVisualEngine` / `window.LearnIt.embed(...)`).
+   - **NEVER** create bespoke, hardcoded React `<canvas>` components or external stages to bypass the engine.
+   - **Why this is critical for AI Integration**: Future LMS capabilities (e.g., AI Tutor inspection, automated curriculum generation, real-time AI visual reasoning, and Creator Studio editing) depend on querying and modifying the structured scene graph (`entities`, `primitives`, `states`, `transforms`). External React components are black boxes to AI agents and the studio runtime.
+   - If the engine lacks a feature or renderer capability, **implement that feature directly in `packages/learnit-engine`**, never hack around it with ad-hoc React stages.
+8. **Brilliant-Style Clean Visual Strategy (Anti-Crowding & Single Cognitive Focus):**
+   - **One Core Concept at a Glance**: A visual simulation must convey ONE primary intuitive mental model. Do not overload a single stage with flight-simulator telemetry, multi-column metric decks, or sprawling diagnostic tables.
+   - **Eliminate Diagram Overcrowding**:
+     - Never clutter the coordinate plane with multiple overlapping callout pills or intersecting dashed pointer lines.
+     - Maintain generous whitespace and visual breathing room.
+     - **Mathematical Formulas Belong in Narrative**: Never draw long algebraic expressions as plain raster text inside canvas boxes (e.g., `lim (x^2 - 1)/(x - 1) = 2.000` in a canvas rectangle). Mathematical equations MUST be typeset in the lesson narrative using real KaTeX LaTeX ($$\lim_{x \to 1} \frac{x^2 - 1}{x - 1} = 2$$).
+     - Keep canvas annotations minimal: single-point labels (e.g., `Hole at (1, 2)`), coordinate ticks, and clean directional approach arrows with ample clearance from curves and points.
+     - If the learner needs numerical breakdowns or step telemetry, keep it in the pedagogical narrative or post-answer intuition panel—NEVER plastered over the visual canvas.
 
 ---
 

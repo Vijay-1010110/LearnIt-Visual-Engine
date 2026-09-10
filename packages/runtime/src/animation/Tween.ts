@@ -171,3 +171,37 @@ export function customAnimation(
 ): Tween {
   return new Tween(updater, options);
 }
+
+/**
+ * Trajectory jump animation along a parabolic arc with natural squash and stretch physics.
+ * Perfect for STEM projectiles, hopping mascots, and discrete leap series (e.g. Zeno's paradox).
+ */
+export function jumpAlongArc(
+  entity: Entity,
+  startX: number,
+  endX: number,
+  baselineY: number,
+  arcHeight: number,
+  options: TweenOptions = {}
+): Tween {
+  const baseScaleX = entity.transform.scale.x;
+  const baseScaleY = entity.transform.scale.y;
+
+  return new Tween((t) => {
+    const x = startX + (endX - startX) * t;
+    const arch = Math.sin(t * Math.PI);
+    const y = baselineY - arch * arcHeight;
+    entity.transform.setPosition(x, y);
+
+    if (t > 0 && t < 1) {
+      const stretch = arch * 0.25;
+      entity.transform.setScale(
+        baseScaleX * (1 - stretch * 0.35),
+        baseScaleY * (1 + stretch)
+      );
+    } else {
+      entity.transform.setScale(baseScaleX, baseScaleY);
+    }
+  }, options);
+}
+

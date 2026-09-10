@@ -532,5 +532,93 @@ export const MATH_ASSET_MODELS: AssetModelDefinition[] = [
       ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
       ctx.restore();
     }
+  },
+
+  // 21. FROG — Mascot for Zeno's Paradox and Discrete Step Convergence
+  {
+    name: 'frog',
+    aliases: ['zeno_frog', 'amphibian', 'jumping_frog'],
+    description: 'Charming STEM mascot frog with big cute eyes, rounded body, and jumping posture.',
+    defaultBounds: { minX: -24, minY: -22, maxX: 24, maxY: 18 },
+    defaultColor: '#22c55e',
+    defaultSecondaryColor: '#15803d',
+    draw: (ctx, options) => {
+      const { color, secondaryColor, wireframe } = options;
+      ctx.save();
+
+      // 1. Back feet
+      ctx.fillStyle = secondaryColor || '#15803d';
+      ctx.beginPath();
+      ctx.ellipse(-14, 12, 6, 4, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(14, 12, 6, 4, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Main Body
+      ctx.fillStyle = color || '#22c55e';
+      ctx.strokeStyle = secondaryColor || '#15803d';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 16, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 3. Belly (lighter patch)
+      ctx.fillStyle = 'rgba(220, 252, 231, 0.85)';
+      ctx.beginPath();
+      ctx.ellipse(0, 7, 10, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. Front paws
+      ctx.fillStyle = color || '#22c55e';
+      ctx.beginPath();
+      ctx.ellipse(-7, 13, 3.5, 2.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(7, 13, 3.5, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 5. Eye sockets (raised bumps on top)
+      ctx.fillStyle = color || '#22c55e';
+      ctx.beginPath();
+      ctx.arc(-8, -6, 6.5, 0, Math.PI * 2);
+      ctx.arc(8, -6, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 6. Eyeballs (white)
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-8, -6, 4.5, 0, Math.PI * 2);
+      ctx.arc(8, -6, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 7. Pupils (shiny black with catchlight)
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-7, -6, 2.2, 0, Math.PI * 2);
+      ctx.arc(9, -6, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Twinkle catchlights
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-8, -7, 1, 0, Math.PI * 2);
+      ctx.arc(8, -7, 1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 8. Cheeks (subtle blush)
+      ctx.fillStyle = 'rgba(244, 114, 182, 0.4)';
+      ctx.beginPath();
+      ctx.arc(-11, 4, 2.5, 0, Math.PI * 2);
+      ctx.arc(11, 4, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 9. Smile
+      ctx.strokeStyle = '#14532d';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 3, 4.5, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
   }
 ];

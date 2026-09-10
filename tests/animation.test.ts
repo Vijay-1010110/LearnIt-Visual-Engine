@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { Easing } from '../packages/runtime/src/animation/Easing';
-import { Tween, fadeIn, fadeOut, moveTo, scaleTo } from '../packages/runtime/src/animation/Tween';
+import { Tween, fadeIn, fadeOut, moveTo, scaleTo, jumpAlongArc } from '../packages/runtime/src/animation/Tween';
 import { Timeline } from '../packages/runtime/src/animation/Timeline';
 import { Entity } from '../packages/runtime/src/core/Entity';
 import { FluentEntity } from '../packages/runtime/src/controller/FluentEntity';
 import { Circle } from '../packages/runtime/src/primitives/Circle';
+import { ParabolicArc } from '../packages/runtime/src/primitives/ParabolicArc';
+import { PrimitiveRegistry } from '../packages/runtime/src/primitives/PrimitiveRegistry';
 
 describe('Easing Curves', () => {
   it('evaluates boundary conditions correctly', () => {
@@ -130,4 +132,51 @@ describe('FluentEntity Chaining & Layout', () => {
     expect(top.getPosition().x).toBe(200);
     expect(top.getPosition().y).toBeCloseTo(245, 1);
   });
+
+  it('animates an entity along a parabolic arc with jumpAlongArc', async () => {
+    const frog = new Entity('Frog');
+    frog.transform.setPosition(0, 150);
+
+    const tween = jumpAlongArc(frog, 0, 100, 150, 40, { duration: 0.1, easing: 'linear' });
+
+    // Midpoint: apex of jump
+    tween.update(0.05);
+    expect(frog.transform.position.x).toBeCloseTo(50, 1);
+    // At t=0.5, arch = sin(pi/2) = 1.0, y = 150 - 40 = 110
+    expect(frog.transform.position.y).toBeCloseTo(110, 1);
+
+    // Completion: landing
+    tween.update(0.05);
+    expect(frog.transform.position.x).toBeCloseTo(100, 1);
+    expect(frog.transform.position.y).toBeCloseTo(150, 1);
+    expect(tween.isComplete).toBe(true);
+
+    await tween.finished;
+  });
+
+  it('creates and bounds a ParabolicArc primitive', () => {
+    const arc = new ParabolicArc({
+      start: [0, 100],
+      end: [100, 100],
+      height: 50,
+      label: '+50m'
+    });
+
+    const bounds = arc.getLocalBounds();
+    expect(bounds.min.x).toBeLessThanOrEqual(0);
+    expect(bounds.max.x).toBeGreaterThanOrEqual(100);
+    // Peak is 100 - 50 = 50, so min.y should be <= 50
+    expect(bounds.min.y).toBeLessThanOrEqual(50);
+    expect(bounds.max.y).toBeGreaterThanOrEqual(100);
+
+    // Verify it is registered in PrimitiveRegistry
+    const fromRegistry = PrimitiveRegistry.create({
+      type: 'parabolic_arc',
+      start: [10, 20],
+      end: [80, 20],
+      height: 30
+    });
+    expect(fromRegistry).toBeInstanceOf(ParabolicArc);
+  });
 });
+

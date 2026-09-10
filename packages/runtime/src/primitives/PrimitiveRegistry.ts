@@ -7,6 +7,7 @@ import { TextLabel } from './TextLabel';
 import { Polygon } from './Polygon';
 import { MathTex } from './MathTex';
 import { Asset } from './Asset';
+import { ParabolicArc } from './ParabolicArc';
 
 export type PrimitiveFactory<T extends Primitive = Primitive> = (def: any) => T | null;
 export type DrawHandler<T extends Primitive = Primitive> = (ctx: CanvasRenderingContext2D, primitive: T, dpr: number) => void;
@@ -97,6 +98,7 @@ export class PrimitiveRegistry {
     }));
 
     PrimitiveRegistry.register('asset', (def: any) => new Asset(def));
+    PrimitiveRegistry.register('parabolic_arc', (def: any) => new ParabolicArc(def));
   }
 
   public static register(type: string, registration: PrimitiveRegistration | PrimitiveFactory): void {

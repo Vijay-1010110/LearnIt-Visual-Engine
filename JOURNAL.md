@@ -244,6 +244,130 @@ An append-only chronological log recording architectural decisions, engineering 
      - Build: 0 errors in 944ms.
 - **Status:** Complete.
 
+---
 
+### [LOG-010] 2026-09-09T19:40:00+05:30 - ParabolicArc Primitive, Trajectory Tweening & Engine-Only Visual Invariant
+- **Author:** System / AI Assistant
+- **Category:** Engine Architecture, Core Primitives, Trajectory Tweening & Engine-Only Visual Invariant
+- **Summary:**
+  1. **Mandatory Engine-Only Invariant & Rulebook Enforcement:**
+     - Established Rule 7 (Mandatory Engine-Only Invariant) and Rule 8 (Brilliant-Style Clean Visual Strategy) across `packages/learnit-engine/AGENTS.md`, `docs/curriculum/AGENT_PEDAGOGICAL_GUIDELINES.md`, and `docs/03_INTERACTIVE_LEARNING_ENGINE.md`.
+     - Strictly prohibits any external React canvas bypasses or disconnected stages. All visual scenes must be declared as Scene IR JSON and executed by `LearnItVisualEngine` (`window.LearnIt.embed()`).
+  2. **ParabolicArc Primitive (`packages/runtime/src/primitives/ParabolicArc.ts`):**
+     - Built a first-class mathematical trajectory curve primitive with start/end chord endpoints, apex height, custom stroke styling, and integrated apex badge labels (e.g. `+50m`, `+25m`).
+     - Polymorphic rendering via `Canvas2DRenderer` and registered in `PrimitiveRegistry` as `"parabolic_arc"`.
+     - Supports automatic axis-aligned bounding box (AABB) computation for collision and clipping detection.
+  3. **Trajectory Animation Tweening (`packages/runtime/src/animation/Tween.ts`):**
+     - Added `jumpAlongArc(entity, startX, endX, baselineY, arcHeight, options)` calculating quadratic trajectory positions ($x(t), y(t) = \text{baseY} - \sin(t\pi) \cdot h$) alongside dynamic squash and stretch scaling.
+  4. **Engine Unit Testing & Build Sync:**
+     - Added unit tests in `tests/animation.test.ts` for `jumpAlongArc` trajectory interpolation and `ParabolicArc` creation, bounding, and registry resolution.
+     - Vitest passed **126/126 unit tests** (13 test suites).
+     - Built production bundle (`learnit.es.js` and `learnit.umd.cjs`) and synced to `public/learnit.es.js` and `src/lib/engine/learnit.es.js`.
+  5. **Zeno Frog Pond Scene (`public/scenes/frog_pond_zeno.json`):**
+     - Reconstructed the frog paradox visualization purely in Scene IR JSON using the built-in `"frog"` vector mascot asset (`{"type": "asset", "model": "frog"}`) and 5 `parabolic_arc` primitives.
+     - Implemented states: `default`/`jump_0` (start at 0m), `jump_1` through `jump_5` (halving leaps $50\text{m} \to 25\text{m} \to 12.5\text{m} \dots$), `jump_sequence` (all 5 arcs statically visible for Step 2), and `limit_destination` (highlighting the 100m shore for Step 3).
+  6. **Interactive Learner Controls (`src/components/learner/VisualStage.tsx`):**
+     - Mounted clean, non-intrusive action buttons (`[ 🐸 Jump Next Half ]` and `[ ↺ Reset ]`) positioned strictly on the bottom of the visual canvas.
+     - Wired interactive stepping directly to the engine instance's `applyState` and `getEntity('frog_mascot')` with smooth squash-and-stretch leap animations.
+- **Status:** Complete.
 
+---
 
+### [LOG-011] 2026-09-09T19:55:00+05:30 - VisualLearningModel, Rule Ingestion Engine & Duplicate/Landing Fixes
+- **Author:** System / AI Assistant
+- **Category:** AI Architecture, Self-Improving Design Validator, Scene Geometry Refactor
+- **Summary:**
+  1. **Visual Geometry Fixes in `public/scenes/frog_pond_zeno.json`**:
+     - **Removed Duplicate "100m"**: Eliminated `shore_flag` and `shore_label` which redundantly labeled "100m Shore" at the water line. The coordinate axis tick label `100m` below the ruler is now the sole authoritative metric.
+     - **Eliminated Entity Landing Zone Occlusion**: Removed all text, flag poles, and obstacles from $X = 700$ at the water line. Replaced with clean `pad_100` shore landing bank, ensuring the frog has a 100% unobstructed runway across all 5 halving jump states.
+     - **Removed Crowded Microscopic Arc Badges**: Disabled text badge on `arc_5` (chord width $18.75\text{px} < 25\text{px}$), eliminating text floating directly over the mascot's head in Step 2.
+  2. **Self-Improving Visual Learning System (`docs/curriculum/LEARNED_VISUAL_RULES.json`)**:
+     - Created persistent knowledge base recording learned design constraints, user corrections, severity levels, and automated heuristic rules:
+       - `LVR-001-NO_DUPLICATE_SEMANTIC_LABELS`: Banning duplicate metric numbers in the same visual.
+       - `LVR-002-NO_ENTITY_LANDING_OBSTRUCTION`: Banning text/obstacles within 32px of any entity's landing coordinates across all states.
+       - `LVR-003-NO_REDUNDANT_STATUS_PILLS`: Banning redundant floating HUD banners.
+       - `LVR-004-ACTION_CONTROLS_ON_BOTTOM_ONLY`: Enforcing buttons below canvas.
+       - `LVR-005-TINY_ARC_NO_CROWDED_BADGES`: Banning badges on arcs $< 25\text{px}$ wide.
+       - `LVR-006-BRILLIANT_ELEMENT_BUDGET`: Enforcing cognitive element budget $\le 24$ entities.
+  3. **VisualLearningModel AI Engine (`packages/runtime/src/ai/VisualLearningModel.ts`)**:
+     - Integrated into engine's AI subsystem with deterministic audit engine and dynamic feedback reinforcement.
+     - Added comprehensive unit test suite in `tests/visual_learning.test.ts`. All 6 tests passed.
+     - Overall engine test suite now stands at **132/132 unit tests passing**.
+  4. **Automated Visual Audit CLI (`scripts/audit-visuals.mjs` & `scripts/train-visual-model.mjs`)**:
+     - Added `npm run visual:audit` which scans and validates all 13 scenes in `public/scenes/`.
+     - Added `npm run visual:train` which ingests real-time user design corrections, increments training iterations, and updates heuristic weights.
+- **Status:** Complete.
+
+---
+
+### [LOG-012] 2026-09-09T22:05:00+05:30 - Badge Occlusion Elimination & Pedagogical Infinite Continuation Wording
+- **Author:** System / AI Assistant
+- **Category:** Primitive Safeguards, Pedagogical Integrity, UI Feedback Refactor
+- **Summary:**
+  1. **Engine-Level Primitive Safeguard (`ParabolicArc.ts`)**:
+     - Implemented a chord width threshold (`chordWidth >= 30px`) in `ParabolicArc.draw()` and `getLocalBounds()`.
+     - If an arc's chord width is narrower than $30\text{px}$, apex text badges are suppressed at the primitive level, physically preventing badges from being drawn underneath or behind landing mascots/entities regardless of scene JSON configuration.
+     - Rebuilt engine distribution (`npm run build`) and synced `dist/learnit.es.js` to `public/learnit.es.js` and `src/lib/engine/learnit.es.js`.
+  2. **Pedagogical Truth in Interactive Controls (`VisualStage.tsx`)**:
+     - Eliminated the misleading terminal text `'All Jumps Completed'`. In Zeno's paradox, halving never terminates, so terminal wording taught the opposite of the mathematical reality.
+     - Replaced with continuous truth: `'Infinitely Many Jumps Remain (∞)'` alongside an explanatory pedagogical note:
+       > `✦ Every jump cuts the gap in half (3.125m → 1.56m → 0.78m...). The jumps never end!`
+  3. **Learned Rules Knowledge Base Update (`LEARNED_VISUAL_RULES.json`)**:
+     - Added rule `LVR-007-NO_MISLEADING_PEDAGOGICAL_TERMINATION` banning terminal phrases on infinite mathematical processes.
+     - Recorded training iteration `TR-004`.
+- **Status:** Complete.
+
+---
+
+### [LOG-013] 2026-09-10T00:55:00+05:30 - Chapter 2 Visual Scene Architecture: The Broken Drawbridge & One-Sided Limits
+- **Author:** System / AI Assistant
+- **Category:** Scene Architecture, Declarative IR, Pedagogical Curriculum Expansion
+- **Summary:**
+  1. **Declarative Scene IR (`public/scenes/broken_bridge_limits.json`)**:
+     - Built the visual scene for Chapter 2 ("The Broken Bridge: One-Sided Limits & Discontinuity") purely in Scene IR JSON.
+     - Modeled the piecewise river drawbridge:
+       $$f(x) = \begin{cases} x + 1 & x \le 2 \quad (\text{Left ramp climbs to } 3) \\ x - 1 & x > 2 \quad (\text{Right road begins at } 1) \end{cases}$$
+     - Implemented endpoints (solid circle at $(2, 3)$, open ring at $(2, 1)$), directional approach probes (emerald left probe for $x \to 2^-$, amber right probe for $x \to 2^+$), and jump cliff dimension bracket ($\Delta_{\text{jump}} = 2\text{ units}$).
+     - Scored **100/100 (0 violations)** on automated `npm run visual:audit` complying strictly with all 9 Learned Visual Rules (element budget $\le 10 \le 20$, zero duplicate labels, no top HUD pills, no occlusion).
+  2. **Chapter 2 Curriculum Architecture (`src/lib/coursesData.ts`)**:
+     - **Lesson 2.1 ("The Broken Drawbridge: Left-Hand vs. Right-Hand Limits")**:
+       - Step 1: River canyon premise & Binary Dilemma (Does consensus limit exist? Yes / No, DNE).
+       - Step 2: Decoding superscript notation $x \to 2^-$ and $x \to 2^+$ with Multiple Choice.
+       - Step 3: Golden Consensus Rule ($\lim = L \iff \lim^- = \lim^+ = L$) with Token Scaffold.
+       - Step 4: Quantitative convergence on $g(x) = x - 1$ with Native Numeric Input.
+     - **Lesson 2.2 ("Potholes vs. Cliffs: Removable vs. Jump Discontinuities")**:
+       - Step 1: Pothole vs. Cliff Binary Dilemma.
+       - Step 2: Repairing removable holes algebraically ($h(2) = 4$) with Multiple Choice.
+       - Step 3: Quantitative Jump Magnitude formula ($|L^+ - L^-| = 2$) with Native Numeric Input.
+  3. **Interaction Modalities & Invariant Safeguards**:
+     - All user inputs obey `LVR-008-NO_NEON_GLOW_ON_INPUTS` (clean geometric boxes) and `LVR-009-NATIVE_SYSTEM_KEYBOARD_PREFERENCE` (native HTML `<input inputMode="decimal" />`, autoFocus, zero virtual keypad).
+- **Status:** Complete.
+
+---
+
+### [LOG-014] 2026-09-10T02:08:00+05:30 - Chapter 3 Visual Scene Architecture: Squeeze Theorem & Factoring Singularities
+- **Author:** System / AI Assistant
+- **Category:** Scene Architecture, Declarative IR, Pedagogical Curriculum Expansion
+- **Summary:**
+  1. **Declarative Scene IR (`public/scenes/squeeze_theorem_trap.json`)**:
+     - Built the dedicated visual scene for Chapter 3 ("Algebraic Sleight of Hand & The Squeeze Trap") purely in Scene IR JSON.
+     - Modeled the converging parabolic jaws:
+       - Upper ceiling parabola $y = +0.5 x^2$ (emerald `#34d399`, width 2.5).
+       - Lower floor parabola $y = -0.5 x^2$ (amber `#fbbf24`, width 2.5).
+       - Trapped oscillatory waveform $y = x^2 \sin(k/x)$ (sky-blue `#38bdf8`, width 2) pinched to $(0,0)$.
+     - Implemented dynamic states (`default`, `highlight_ceiling`, `highlight_floor`, `pinched`) with directional compression arrows.
+     - Validated via `npm run visual:audit` with **100/100 score (0 violations)** against all 9 Learned Visual Rules.
+  2. **Chapter 3 Curriculum Expansion (`src/lib/coursesData.ts`)**:
+     - **Lesson 3.1 ("Factoring Away the 0/0 Singularity")**:
+       - Step 1: Removable Singularity Dilemma (0/0 indeterminate form) $\to$ **Binary Dilemma**.
+       - Step 2: Legal Cancellation Principle ($x \ne 1 \implies (x - 1) \ne 0$) $\to$ **Multiple Choice** (shuffled).
+       - Step 3: Factor & Cancel Scaffold on $g(x) = \frac{x^2 - 4}{x - 2}$ $\to$ **Token Scaffold** ($[ 4 ]$).
+       - Step 4: Quantitative Factoring Convergence on $h(x) = \frac{x^2 - 9}{x - 3}$ $\to$ **Native Numeric Input** ($[ 6 ]$).
+     - **Lesson 3.2 ("The Squeeze (Sandwich) Theorem Trap")**:
+       - Step 1: Wild Oscillator Dilemma $\to$ **Binary Dilemma**.
+       - Step 2: Bounding Envelope Convergence (ceiling & floor $\to 0$) $\to$ **Multiple Choice** (shuffled).
+       - Step 3: Golden Squeeze Rule $\lim_{x \to 0} x^2 \sin(1/x) = [ 0 ]$ $\to$ **Token Scaffold**.
+       - Step 4: Sensor Signal Magnitude $\to$ **Native Numeric Input** ($[ 0 ]$).
+  3. **Strict Compliance**:
+     - All user inputs adhere to `LVR-008` (clean geometric boxes without neon glow) and `LVR-009` (native system keyboard with autoFocus & Enter submission).
+- **Status:** Complete.

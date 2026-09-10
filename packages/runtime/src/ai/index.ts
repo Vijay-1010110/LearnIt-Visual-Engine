@@ -7,3 +7,4 @@ export * from './providers/GeminiOfficialProvider';
 export * from './providers/GeminiProxyProvider';
 export * from './providers/OpenAICompatibleProvider';
 export * from './SceneAIController';
+export * from './VisualLearningModel';

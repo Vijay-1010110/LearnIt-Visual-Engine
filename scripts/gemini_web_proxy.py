@@ -15,6 +15,12 @@ import asyncio
 import threading
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
+if sys.stdout and hasattr(sys.stdout, 'reconfigure'):
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
+
 PORT = int(os.environ.get("PORT", 5000))
 
 # Default user cookies (can be overridden via environment variables or request headers)
@@ -254,11 +260,15 @@ CRITICAL INSTRUCTIONS:
 Student: {user_query}
 AI:"""
 
-async def generate_response(psid: str, psidts: str, prompt: str, user_query: str = ""):
+async def generate_response(psid: str, psidts: str, prompt: str, user_query: str = "", has_custom_system: bool = False):
     client = await get_or_init_client(psid, psidts)
 
-    # Apply targeted 3-tier prompt engineering if user_query is present
-    effective_prompt = build_tier_prompt(user_query) if user_query else prompt
+    # If caller provided an explicit system prompt (e.g. LearnIt V2 Multi-Tiered Socratic Tutor),
+    # use the assembled prompt directly. Otherwise use the 2D lab 3-tier prompt generator.
+    if has_custom_system:
+        effective_prompt = prompt
+    else:
+        effective_prompt = build_tier_prompt(user_query) if user_query else prompt
 
     resp = await client.generate_content(effective_prompt)
     resp_text = clean_gemini_output(resp.text or "")
@@ -266,7 +276,10 @@ async def generate_response(psid: str, psidts: str, prompt: str, user_query: str
     # If consumer Gemini web returned a canned refusal/error, retry once with fallback
     if is_canned_error(resp_text) and user_query:
         print(f"[GeminiProxy] Web interface returned canned refusal for '{user_query[:40]}'. Retrying with fallback...")
-        fallback = f"Context: 2D Math Co-Pilot on Cartesian plane. Student: {user_query}\nPlease explain concisely using KaTeX."
+        if has_custom_system:
+            fallback = f"Context: Socratic STEM Tutor. Student asks: {user_query}\nPlease guide the student Socratically in under 60 words using KaTeX ($...$)."
+        else:
+            fallback = f"Context: 2D Math Co-Pilot on Cartesian plane. Student: {user_query}\nPlease explain concisely using KaTeX."
         retry_resp = await client.generate_content(fallback)
         resp_text = clean_gemini_output(retry_resp.text or resp_text)
 
@@ -350,6 +363,7 @@ class ProxyRequestHandler(BaseHTTPRequestHandler):
                 prompt_parts.append(f"\nStudent Request:\n{user_query}")
 
             full_prompt = "\n\n".join(prompt_parts) if prompt_parts else body.get("prompt", "Hello")
+            has_custom_system = bool(system_prompt and system_prompt.strip())
 
             response_text = ""
 
@@ -357,7 +371,7 @@ class ProxyRequestHandler(BaseHTTPRequestHandler):
                 try:
                     # Run coroutine thread-safely on our dedicated persistent loop
                     future = asyncio.run_coroutine_threadsafe(
-                        generate_response(psid, psidts, full_prompt, user_query),
+                        generate_response(psid, psidts, full_prompt, user_query, has_custom_system),
                         _gemini_loop
                     )
                     response_text = future.result(timeout=60)

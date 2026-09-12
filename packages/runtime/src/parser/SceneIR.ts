@@ -126,6 +126,16 @@ export interface SceneIRState {
   overrides: Record<string, SceneIRStateOverride>; // key is entity id
 }
 
+export interface SceneIRControl {
+  id: string;
+  type: 'button' | 'slider' | 'toggle' | 'chip';
+  label: string;
+  description: string;
+  action?: string; // e.g. 'jump_next', 'reset', 'apply_state', 'play_pause'
+  targetState?: string;
+  payload?: any;
+}
+
 export interface SceneIR {
   version: '1.0';
   id: string;
@@ -139,4 +149,5 @@ export interface SceneIR {
   entities: SceneIREntity[];
   relationships?: SceneIRRelationship[];
   states?: Record<string, SceneIRState>;
+  controls?: SceneIRControl[];
 }

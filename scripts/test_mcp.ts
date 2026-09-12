@@ -158,7 +158,25 @@ async function runTests(): Promise<void> {
     const prevData = JSON.parse(prevRes.result.content[0].text);
     console.log('   ✅ Preview details:', prevData);
 
-    console.log('\n🎉 ALL MCP TOOLS VERIFIED SUCCESSFULLY!\n');
+    // 7. Get Scene Controls (AI Spotlight & Co-Pilot Discovery)
+    console.log('\n7️⃣ Calling "visual_get_scene_controls"...');
+    const controlsRes = await sendRequest('tools/call', {
+      name: 'visual_get_scene_controls',
+      arguments: { scene_id: 'spring_oscillator' }
+    });
+    const controlsData = JSON.parse(controlsRes.result.content[0].text);
+    console.log('   ✅ Extracted scene controls & states:', controlsData.scene_id, controlsData.available_states);
+
+    // 8. List All Engine Scenes
+    console.log('\n8️⃣ Calling "visual_list_scenes"...');
+    const listScenesRes = await sendRequest('tools/call', {
+      name: 'visual_list_scenes',
+      arguments: {}
+    });
+    const listScenesData = JSON.parse(listScenesRes.result.content[0].text);
+    console.log(`   ✅ Total engine scenes available via MCP: ${listScenesData.total_scenes}`);
+
+    console.log('\n🎉 ALL 6 MCP TOOLS VERIFIED SUCCESSFULLY!\n');
   } catch (err) {
     console.error('❌ Test failed:', err);
   } finally {

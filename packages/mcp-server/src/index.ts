@@ -79,6 +79,31 @@ const TOOLS = [
         }
       }
     }
+  },
+  {
+    name: 'visual_get_scene_controls',
+    description: 'Inspects a visual scene and extracts all interactive buttons, state perspective chips, sliders, and controls available for AI spotlighting and co-pilot tutoring.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        scene_id: {
+          type: 'string',
+          description: 'The unique identifier of the scene (e.g. "frog_pond_zeno", "rate_of_change", "spring_oscillator").'
+        },
+        scene_ir: {
+          type: 'object',
+          description: 'Optional raw Scene IR object to inspect directly.'
+        }
+      }
+    }
+  },
+  {
+    name: 'visual_list_scenes',
+    description: 'Lists all production educational scenes available in the LearnIt visual engine alongside their dimensions, entity count, and available interactive states.',
+    inputSchema: {
+      type: 'object',
+      properties: {}
+    }
   }
 ];
 
@@ -241,6 +266,91 @@ async function handleRequest(request: any): Promise<any> {
                     states: Object.keys(sceneIR.states || {}),
                     preview_url: previewUrl
                   }, null, 2)
+                }
+              ]
+            }
+          };
+        }
+
+        case 'visual_get_scene_controls': {
+          let sceneIR: SceneIR;
+          if (args.scene_ir) {
+            sceneIR = args.scene_ir;
+          } else if (args.scene_id) {
+            const filePath = path.join(SCENES_DIR, `${args.scene_id}.json`);
+            if (!fs.existsSync(filePath)) {
+              throw new Error(`Scene "${args.scene_id}" not found at ${filePath}.`);
+            }
+            sceneIR = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+          } else {
+            throw new Error('Either scene_id or scene_ir must be provided.');
+          }
+
+          const controls: any[] = [];
+          if (sceneIR.controls && Array.isArray(sceneIR.controls)) {
+            controls.push(...sceneIR.controls);
+          }
+          if (sceneIR.states) {
+            Object.entries(sceneIR.states).forEach(([stateKey, stateVal]) => {
+              controls.push({
+                id: `chip-${stateKey}`,
+                type: 'chip',
+                label: stateVal.name || stateKey,
+                description: stateVal.description || `Switch view to perspective "${stateVal.name || stateKey}"`,
+                targetState: stateKey
+              });
+            });
+          }
+
+          return {
+            jsonrpc: '2.0',
+            id,
+            result: {
+              content: [
+                {
+                  type: 'text',
+                  text: JSON.stringify({
+                    scene_id: sceneIR.id,
+                    title: sceneIR.title,
+                    description: sceneIR.description,
+                    interactive_controls: controls,
+                    available_states: Object.keys(sceneIR.states || {}),
+                    dimensions: sceneIR.dimensions
+                  }, null, 2)
+                }
+              ]
+            }
+          };
+        }
+
+        case 'visual_list_scenes': {
+          const files = fs.existsSync(SCENES_DIR)
+            ? fs.readdirSync(SCENES_DIR).filter(f => f.endsWith('.json'))
+            : [];
+          const scenes = files.map(file => {
+            try {
+              const content = JSON.parse(fs.readFileSync(path.join(SCENES_DIR, file), 'utf-8'));
+              return {
+                id: content.id || path.basename(file, '.json'),
+                title: content.title || file,
+                description: content.description || '',
+                entity_count: content.entities?.length || 0,
+                states_count: Object.keys(content.states || {}).length,
+                controls_count: content.controls?.length || 0
+              };
+            } catch {
+              return null;
+            }
+          }).filter(Boolean);
+
+          return {
+            jsonrpc: '2.0',
+            id,
+            result: {
+              content: [
+                {
+                  type: 'text',
+                  text: JSON.stringify({ total_scenes: scenes.length, scenes }, null, 2)
                 }
               ]
             }

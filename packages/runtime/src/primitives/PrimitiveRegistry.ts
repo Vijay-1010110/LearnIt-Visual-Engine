@@ -68,13 +68,16 @@ export class PrimitiveRegistry {
     PrimitiveRegistry.register('text', (def: any) => new TextLabel({
       text: def.text,
       fontSize: def.fontSize,
+      fontFamily: def.fontFamily,
       fontWeight: def.fontWeight,
       color: def.color,
       background: def.background,
       padding: def.padding,
       cornerRadius: def.cornerRadius,
       align: def.align,
-      baseline: def.baseline
+      baseline: def.baseline,
+      responsive: def.responsive,
+      minScreenFontSize: def.minScreenFontSize
     }));
 
     PrimitiveRegistry.register('polygon', (def: any) => new Polygon({

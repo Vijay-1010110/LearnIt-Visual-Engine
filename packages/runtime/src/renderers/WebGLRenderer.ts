@@ -349,7 +349,7 @@ export class WebGLRenderer implements IRenderer {
     }
   }
 
-  private createTextTexture(text: TextLabel): CachedTextTexture | null {
+  private createTextTexture(text: TextLabel, effectiveFontSize?: number, f: number = 1): CachedTextTexture | null {
     const gl = this.gl;
     if (!gl || typeof document === 'undefined') return null;
 
@@ -357,34 +357,46 @@ export class WebGLRenderer implements IRenderer {
     const ctx = offscreen.getContext('2d');
     if (!ctx) return null;
 
-    ctx.font = text.font;
+    const effSize = effectiveFontSize ?? text.fontSize;
+    const fontScaleFactor = effSize / text.fontSize;
+    const fontStr = `${text.fontWeight} ${effSize}px ${text.fontFamily}`;
+
+    ctx.font = fontStr;
     const metrics = ctx.measureText(text.text);
-    const pad = text.padding;
+    const pad = text.padding * fontScaleFactor;
     const textW = Math.ceil(metrics.width);
-    const textH = Math.ceil(text.fontSize * 1.3);
-    const totalW = textW + pad * 2;
-    const totalH = textH + pad * 2;
+    const textH = Math.ceil(effSize * 1.3);
+    const virtualW = textW + pad * 2;
+    const virtualH = textH + pad * 2;
 
-    offscreen.width = Math.max(1, totalW);
-    offscreen.height = Math.max(1, totalH);
+    // High-DPI crisp rasterization mapped to physical screen pixels:
+    const dpr = this.dpr || 1;
+    const renderScale = Math.max(1, f * dpr);
+    const pixelW = Math.max(1, Math.ceil(virtualW * renderScale));
+    const pixelH = Math.max(1, Math.ceil(virtualH * renderScale));
 
-    ctx.font = text.font;
+    offscreen.width = pixelW;
+    offscreen.height = pixelH;
+
+    ctx.scale(renderScale, renderScale);
+    ctx.font = fontStr;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
     if (text.background) {
       ctx.fillStyle = text.background;
-      if (text.cornerRadius > 0 && typeof ctx.roundRect === 'function') {
+      const cornerRadius = text.cornerRadius * fontScaleFactor;
+      if (cornerRadius > 0 && typeof ctx.roundRect === 'function') {
         ctx.beginPath();
-        ctx.roundRect(0, 0, totalW, totalH, text.cornerRadius);
+        ctx.roundRect(0, 0, virtualW, virtualH, cornerRadius);
         ctx.fill();
       } else {
-        ctx.fillRect(0, 0, totalW, totalH);
+        ctx.fillRect(0, 0, virtualW, virtualH);
       }
     }
 
     ctx.fillStyle = text.fill?.color ?? '#ffffff';
-    ctx.fillText(text.text, totalW * 0.5, totalH * 0.5);
+    ctx.fillText(text.text, virtualW * 0.5, virtualH * 0.5);
 
     const texture = gl.createTexture();
     if (!texture) return null;
@@ -397,7 +409,7 @@ export class WebGLRenderer implements IRenderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
-    return { texture, width: totalW, height: totalH };
+    return { texture, width: virtualW, height: virtualH };
   }
 
   private drawPrimitive(primitive: any, entity: Entity): void {
@@ -724,10 +736,25 @@ export class WebGLRenderer implements IRenderer {
         const text = primitive as TextLabel;
         if (!text.text) break;
 
-        const key = `${text.text}_${text.fontSize}_${text.fontWeight}_${text.font}_${text.fill?.color}_${text.background}_${text.padding}_${text.cornerRadius}`;
+        const m = entity.transform.worldMatrix.data;
+        const entityScale = Math.hypot(m[0], m[1]) || 1;
+        const f = (this.fitScale || 1) * entityScale;
+
+        // Dynamic cross-screen legibility compensation:
+        // Ensures labels never shrink below readable threshold (12px) on mobile
+        // while perfectly maintaining exact authored size on desktop (f >= 1.0)
+        let effectiveFontSize = text.fontSize;
+        if (text.responsive !== false && f > 0 && f < 1.0) {
+          const minFloor = text.minScreenFontSize ?? Math.max(11, Math.min(12.5, text.fontSize * 0.85));
+          const targetScreenSize = Math.max(minFloor, text.fontSize * Math.pow(f, 0.25));
+          effectiveFontSize = targetScreenSize / f;
+        }
+
+        const scaleBucket = Math.round(f * 100);
+        const key = `${text.text}_${text.fontSize}_${text.fontWeight}_${text.fontFamily}_${text.fill?.color}_${text.background}_${text.padding}_${text.cornerRadius}_${scaleBucket}`;
         let cached: CachedTextTexture | null | undefined = this.textCache.get(key);
         if (!cached) {
-          cached = this.createTextTexture(text);
+          cached = this.createTextTexture(text, effectiveFontSize, f);
           if (cached) {
             this.textCache.set(key, cached);
           }

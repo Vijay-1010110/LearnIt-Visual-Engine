@@ -12,6 +12,8 @@ export interface TextLabelOptions {
   background?: string;
   padding?: number;
   cornerRadius?: number;
+  responsive?: boolean;
+  minScreenFontSize?: number;
 }
 
 export class TextLabel extends Primitive {
@@ -25,6 +27,8 @@ export class TextLabel extends Primitive {
   public background: string | null;
   public padding: number;
   public cornerRadius: number;
+  public responsive: boolean;
+  public minScreenFontSize?: number;
 
   constructor(options: TextLabelOptions = {}) {
     super();
@@ -37,6 +41,8 @@ export class TextLabel extends Primitive {
     this.background = options.background ?? null;
     this.padding = options.padding ?? 4;
     this.cornerRadius = options.cornerRadius ?? 4;
+    this.responsive = options.responsive !== false; // Default true: adaptively legible across all screens
+    this.minScreenFontSize = options.minScreenFontSize;
 
     this.fill = { color: options.color ?? '#f8fafc' }; // slate-50
     this.stroke = null;

@@ -122,6 +122,31 @@ describe('VisualLearningModel & Self-Improving Design Validator', () => {
     expect(report.issues).toHaveLength(0);
   });
 
+  it('detects unreadable microscopic font sizes on mobile (LVR-014)', () => {
+    const tinyFontScene: SceneIR = {
+      version: '1.0',
+      id: 'tiny_font_scene',
+      dimensions: { width: 800, height: 300 },
+      entities: [
+        {
+          id: 'unreadable_label',
+          transform: { position: [100, 100] },
+          primitives: [
+            {
+              type: 'text',
+              text: 'Microscopic label',
+              fontSize: 10 // < 14 threshold
+            }
+          ]
+        }
+      ]
+    };
+
+    const report = VisualLearningModel.audit(tinyFontScene);
+    expect(report.isValid).toBe(false);
+    expect(report.issues.some((i) => i.ruleId === 'LVR-014-RESPONSIVE_CROSS_SCREEN_LEGIBILITY')).toBe(true);
+  });
+
   it('records user feedback into training history', () => {
     VisualLearningModel.recordFeedback('Never write duplicate units near the destination');
     // Does not throw and successfully stores feedback

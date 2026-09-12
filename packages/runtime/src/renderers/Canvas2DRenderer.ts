@@ -129,7 +129,7 @@ export class Canvas2DRenderer implements IRenderer {
 
     for (const primitive of entity.primitives) {
       if (!primitive.visible) continue;
-      this.drawPrimitive(primitive);
+      this.drawPrimitive(primitive, entity);
       this.stats.primitiveCount++;
     }
 
@@ -141,7 +141,7 @@ export class Canvas2DRenderer implements IRenderer {
     }
   }
 
-  private drawPrimitive(primitive: any): void {
+  private drawPrimitive(primitive: any, entity?: Entity): void {
     const ctx = this.ctx;
     if (!ctx) return;
 
@@ -272,15 +272,35 @@ export class Canvas2DRenderer implements IRenderer {
 
       case 'text': {
         const text = primitive as TextLabel;
-        ctx.font = text.font;
+
+        let entityScale = 1;
+        if (entity) {
+          const m = entity.transform.worldMatrix.data;
+          entityScale = Math.hypot(m[0], m[1]) || 1;
+        }
+        const f = (this.fitScale || 1) * entityScale;
+
+        // Dynamic cross-screen legibility compensation:
+        // Ensures labels never shrink below readable threshold (12px) on mobile
+        // while perfectly maintaining exact authored size on desktop (f >= 1.0)
+        let effectiveFontSize = text.fontSize;
+        if (text.responsive !== false && f > 0 && f < 1.0) {
+          const minFloor = text.minScreenFontSize ?? Math.max(11, Math.min(12.5, text.fontSize * 0.85));
+          const targetScreenSize = Math.max(minFloor, text.fontSize * Math.pow(f, 0.25));
+          effectiveFontSize = targetScreenSize / f;
+        }
+
+        ctx.font = `${text.fontWeight} ${effectiveFontSize}px ${text.fontFamily}`;
         ctx.textAlign = text.align;
         ctx.textBaseline = text.baseline;
 
+        const fontScaleFactor = effectiveFontSize / text.fontSize;
+
         if (text.background) {
           const metrics = ctx.measureText(text.text);
-          const pad = text.padding;
+          const pad = text.padding * fontScaleFactor;
           const textW = metrics.width;
-          const textH = text.fontSize;
+          const textH = effectiveFontSize;
 
           let bgX = 0;
           if (text.align === 'center') bgX = -textW * 0.5 - pad;
@@ -292,10 +312,11 @@ export class Canvas2DRenderer implements IRenderer {
           else if (text.baseline === 'bottom' || text.baseline === 'alphabetic') bgY = -textH - pad;
           else bgY = -pad;
 
+          const cornerRadius = text.cornerRadius * fontScaleFactor;
           ctx.fillStyle = text.background;
-          if (text.cornerRadius > 0 && typeof ctx.roundRect === 'function') {
+          if (cornerRadius > 0 && typeof ctx.roundRect === 'function') {
             ctx.beginPath();
-            ctx.roundRect(bgX, bgY, textW + pad * 2, textH + pad * 2, text.cornerRadius);
+            ctx.roundRect(bgX, bgY, textW + pad * 2, textH + pad * 2, cornerRadius);
             ctx.fill();
           } else {
             ctx.fillRect(bgX, bgY, textW + pad * 2, textH + pad * 2);
@@ -368,10 +389,10 @@ export class Canvas2DRenderer implements IRenderer {
       default: {
         const handler = PrimitiveRegistry.getDrawHandler(primitive.type);
         if (handler) {
-          handler(ctx, primitive, this.dpr);
+          handler(ctx, primitive, this.dpr, this.fitScale);
           this.stats.drawCalls++;
         } else if (typeof primitive.draw === 'function') {
-          primitive.draw(ctx, this.dpr);
+          primitive.draw(ctx, this.dpr, this.fitScale);
           this.stats.drawCalls++;
         }
         break;

@@ -63,6 +63,13 @@ export class VisualLearningModel {
       severity: 'WARNING',
       weight: 0.85,
       rationale: 'Learner can only process 3-4 focal points at a time. Prevent flight-simulator visual bloat.'
+    },
+    {
+      id: 'LVR-014-RESPONSIVE_CROSS_SCREEN_LEGIBILITY',
+      name: 'Responsive Cross-Screen Typography & Diagram Legibility',
+      severity: 'ERROR',
+      weight: 1.0,
+      rationale: 'All diagram labels must have base fontSize >= 14px to guarantee comfortable >= 12px legibility on mobile viewports without external bypasses.'
     }
   ];
 
@@ -240,6 +247,25 @@ export class VisualLearningModel {
         message: `Scene defines ${sceneIR.entities.length} entities (budget is <= ${maxBudget} for clean focus).`,
         suggestedFix: 'Consolidate helper primitives into parent entities.'
       });
+    }
+
+    // 5. RULE LVR-014: Responsive Cross-Screen Typography Legibility Check
+    if (sceneIR.entities) {
+      for (const entity of sceneIR.entities) {
+        if (entity.primitives) {
+          for (const prim of entity.primitives) {
+            if (prim.type === 'text' && typeof (prim as any).fontSize === 'number' && (prim as any).fontSize < 14) {
+              issues.push({
+                ruleId: 'LVR-014-RESPONSIVE_CROSS_SCREEN_LEGIBILITY',
+                severity: 'ERROR',
+                entityId: entity.id,
+                message: `Text label "${(prim as any).text}" in entity "${entity.id}" has fontSize ${(prim as any).fontSize}px (< 14px threshold). Will become unreadable on mobile screens.`,
+                suggestedFix: 'Set fontSize to at least 14px for comfortable cross-screen readability.'
+              });
+            }
+          }
+        }
+      }
     }
 
     const errorCount = issues.filter((i) => i.severity === 'ERROR').length;

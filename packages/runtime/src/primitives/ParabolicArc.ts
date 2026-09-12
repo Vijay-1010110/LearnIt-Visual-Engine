@@ -82,7 +82,7 @@ export class ParabolicArc extends Primitive {
     return out.set(minX, minY, maxX, maxY);
   }
 
-  public draw(ctx: CanvasRenderingContext2D, dpr: number): void {
+  public draw(ctx: CanvasRenderingContext2D, dpr: number, fitScale: number = 1): void {
     if (!this.visible || this.opacity <= 0) return;
 
     ctx.save();
@@ -118,23 +118,32 @@ export class ParabolicArc extends Primitive {
       ctx.setLineDash([]);
       const apexY = midY - this.height;
 
-      ctx.font = `bold ${this.labelFontSize}px system-ui, sans-serif`;
+      let effectiveFontSize = this.labelFontSize;
+      if (fitScale > 0 && fitScale < 1.0) {
+        const minFloor = 11;
+        const targetScreenSize = Math.max(minFloor, this.labelFontSize * Math.pow(fitScale, 0.25));
+        effectiveFontSize = targetScreenSize / fitScale;
+      }
+
+      const fontScaleFactor = effectiveFontSize / this.labelFontSize;
+      ctx.font = `bold ${effectiveFontSize}px system-ui, sans-serif`;
       const textMetrics = ctx.measureText(this.label);
       const textW = textMetrics.width;
-      const padX = 7;
+      const padX = 7 * fontScaleFactor;
       const badgeW = textW + padX * 2;
-      const badgeH = this.labelFontSize + 6;
+      const badgeH = effectiveFontSize + 6 * fontScaleFactor;
       const badgeX = midX - badgeW * 0.5;
-      const badgeY = apexY - badgeH - 3;
+      const badgeY = apexY - badgeH - 3 * fontScaleFactor;
 
       // Badge Pill Background
       ctx.fillStyle = this.labelBackground;
       ctx.strokeStyle = stroke?.color ?? '#38bdf8';
       ctx.lineWidth = 1;
 
+      const cornerRadius = 6 * fontScaleFactor;
       if (typeof ctx.roundRect === 'function') {
         ctx.beginPath();
-        ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 6);
+        ctx.roundRect(badgeX, badgeY, badgeW, badgeH, cornerRadius);
         ctx.fill();
         ctx.stroke();
       } else {

@@ -6,6 +6,7 @@ export * from './Arrow';
 export * from './TextLabel';
 export * from './Particles';
 export * from './Polygon';
+export * from './Path';
 export * from './PrimitiveRegistry';
 export * from './CoordinatePlane';
 export * from './ComplexPlane';

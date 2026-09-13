@@ -5,6 +5,7 @@ import { Line } from './Line';
 import { Arrow } from './Arrow';
 import { TextLabel } from './TextLabel';
 import { Polygon } from './Polygon';
+import { Path } from './Path';
 import { MathTex } from './MathTex';
 import { Asset } from './Asset';
 import { ParabolicArc } from './ParabolicArc';
@@ -85,6 +86,20 @@ export class PrimitiveRegistry {
       fill: def.fill,
       stroke: def.stroke,
       strokeWidth: def.strokeWidth,
+      opacity: def.opacity
+    }));
+
+    PrimitiveRegistry.register('path', (def: any) => new Path({
+      points: def.points,
+      color: def.color,
+      stroke: def.stroke,
+      width: def.width,
+      strokeWidth: def.strokeWidth,
+      dash: def.dash,
+      cap: def.cap,
+      join: def.join,
+      fill: def.fill,
+      closed: def.closed,
       opacity: def.opacity
     }));
 

@@ -130,20 +130,85 @@ export class SceneParser {
 
     scene.update(0);
 
-    // State applier function
+    // Capture initial baseline state for every entity
+    interface EntityBaseline {
+      opacity: number;
+      visible: boolean;
+      position: [number, number];
+      scale: [number, number];
+      rotation: number;
+      primitives: any[];
+    }
+
+    const baselines = new Map<string, EntityBaseline>();
+    for (const [id, entity] of entityMap.entries()) {
+      baselines.set(id, {
+        opacity: entity.opacity,
+        visible: entity.visible,
+        position: [entity.transform.position.x, entity.transform.position.y],
+        scale: [entity.transform.scale.x, entity.transform.scale.y],
+        rotation: entity.transform.rotation,
+        primitives: [...entity.primitives],
+      });
+    }
+
+    // State applier function with baseline restoration & rich override support
     const applyState = (stateName: string): boolean => {
       if (!ir.states || !ir.states[stateName]) return false;
-      const state = ir.states[stateName];
-      for (const [entityId, overrides] of Object.entries(state.overrides)) {
-        const entity = entityMap.get(entityId);
-        if (!entity) continue;
 
-        if (overrides.opacity !== undefined) entity.opacity = overrides.opacity;
-        if (overrides.visible !== undefined) entity.visible = overrides.visible;
-        if (overrides.position) {
-          entity.transform.setPosition(overrides.position[0], overrides.position[1]);
+      // 1. Reset all entities to their baseline properties
+      for (const [id, base] of baselines.entries()) {
+        const entity = entityMap.get(id);
+        if (!entity) continue;
+        entity.opacity = base.opacity;
+        entity.visible = base.visible;
+        entity.transform.setPosition(base.position[0], base.position[1]);
+        entity.transform.setScale(base.scale[0], base.scale[1]);
+        entity.transform.setRotation(base.rotation);
+        entity.primitives = [...base.primitives];
+      }
+
+      // 2. Apply state overrides
+      const state = ir.states[stateName];
+      if (state.overrides) {
+        for (const [entityId, overrides] of Object.entries(state.overrides)) {
+          const entity = entityMap.get(entityId);
+          if (!entity) continue;
+
+          const ov = overrides as any;
+          if (ov.opacity !== undefined) entity.opacity = ov.opacity;
+          if (ov.visible !== undefined) entity.visible = ov.visible;
+
+          const pos = ov.position || ov.transform?.position;
+          if (pos) {
+            entity.transform.setPosition(pos[0], pos[1]);
+          }
+
+          const rot = ov.rotation !== undefined
+            ? ov.rotation
+            : (ov.transform?.rotation ??
+               (ov.transform?.rotationDeg !== undefined
+                 ? ov.transform.rotationDeg * Math.PI / 180
+                 : undefined));
+          if (rot !== undefined) entity.transform.setRotation(rot);
+
+          const sc = ov.scale !== undefined ? ov.scale : ov.transform?.scale;
+          if (sc !== undefined) {
+            Array.isArray(sc)
+              ? entity.transform.setScale(sc[0], sc[1])
+              : entity.transform.setScale(sc);
+          }
+
+          if (ov.primitives && Array.isArray(ov.primitives)) {
+            entity.primitives = [];
+            for (const primDef of ov.primitives) {
+              const prim = SceneParser.createPrimitive(primDef);
+              if (prim) entity.addPrimitive(prim);
+            }
+          }
         }
       }
+
       scene.update(0);
       return true;
     };

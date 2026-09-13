@@ -8,6 +8,7 @@ import { Arrow } from '../primitives/Arrow';
 import { TextLabel } from '../primitives/TextLabel';
 import { Particles } from '../primitives/Particles';
 import { Polygon } from '../primitives/Polygon';
+import { Path } from '../primitives/Path';
 import { PrimitiveRegistry } from '../primitives/PrimitiveRegistry';
 
 export class Canvas2DRenderer implements IRenderer {
@@ -382,6 +383,66 @@ export class Canvas2DRenderer implements IRenderer {
           this.stats.drawCalls++;
         }
 
+        ctx.restore();
+        break;
+      }
+
+      case 'path': {
+        const pathPrim = primitive as Path;
+        if (pathPrim.points.length < 2) break;
+
+        ctx.save();
+        if (pathPrim.opacity !== undefined && pathPrim.opacity !== 1.0) {
+          ctx.globalAlpha *= pathPrim.opacity;
+        }
+
+        const st = pathPrim.stroke;
+        if (st?.dash && st.dash.length > 0) {
+          ctx.setLineDash(st.dash);
+        } else {
+          ctx.setLineDash([]);
+        }
+        ctx.strokeStyle = st?.color ?? '#0ea5e9';
+        ctx.lineWidth = st?.width ?? 3;
+        ctx.lineCap = st?.cap ?? 'round';
+        ctx.lineJoin = st?.join ?? 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(pathPrim.points[0].x, pathPrim.points[0].y);
+
+        if (pathPrim.points.length === 2) {
+          ctx.lineTo(pathPrim.points[1].x, pathPrim.points[1].y);
+        } else {
+          // Smooth Catmull-Rom spline converted to cubic Bezier curves
+          const pts = pathPrim.points;
+          const n = pts.length;
+          for (let i = 0; i < n - 1; i++) {
+            const p0 = pts[i === 0 ? 0 : i - 1];
+            const p1 = pts[i];
+            const p2 = pts[i + 1];
+            const p3 = pts[i + 2 < n ? i + 2 : n - 1];
+
+            const cp1x = p1.x + (p2.x - p0.x) / 6;
+            const cp1y = p1.y + (p2.y - p0.y) / 6;
+            const cp2x = p2.x - (p3.x - p1.x) / 6;
+            const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+            ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
+          }
+        }
+
+        if (pathPrim.closed) {
+          ctx.closePath();
+        }
+
+        if (pathPrim.fill) {
+          ctx.fillStyle = pathPrim.fill.color;
+          ctx.fill();
+          this.stats.drawCalls++;
+        }
+
+        ctx.stroke();
+        this.stats.drawCalls++;
         ctx.restore();
         break;
       }

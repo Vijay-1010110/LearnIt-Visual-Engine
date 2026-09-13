@@ -80,7 +80,7 @@ const Ne = class Ne {
   }
 };
 b(Ne, "ZERO", Object.freeze(new Ne(0, 0))), b(Ne, "ONE", Object.freeze(new Ne(1, 1)));
-let ee = Ne;
+let V = Ne;
 class vt {
   constructor() {
     b(this, "data");
@@ -135,7 +135,7 @@ class vt {
   /**
    * Transforms a 2D point (applies rotation, scale, and translation).
    */
-  transformPoint(t, r = new ee()) {
+  transformPoint(t, r = new V()) {
     const i = this.data, a = t.x, n = t.y;
     return r.set(
       i[0] * a + i[3] * n + i[6],
@@ -145,17 +145,17 @@ class vt {
   /**
    * Transforms a 2D vector (direction/magnitude only, ignores translation).
    */
-  transformVector(t, r = new ee()) {
+  transformVector(t, r = new V()) {
     const i = this.data, a = t.x, n = t.y;
     return r.set(
       i[0] * a + i[3] * n,
       i[1] * a + i[4] * n
     );
   }
-  getTranslation(t = new ee()) {
+  getTranslation(t = new V()) {
     return t.set(this.data[6], this.data[7]);
   }
-  getScale(t = new ee()) {
+  getScale(t = new V()) {
     const r = this.data, i = Math.hypot(r[0], r[1]), a = Math.hypot(r[3], r[4]);
     return t.set(i, a);
   }
@@ -167,7 +167,7 @@ class Ae {
   constructor(t = Number.POSITIVE_INFINITY, r = Number.POSITIVE_INFINITY, i = Number.NEGATIVE_INFINITY, a = Number.NEGATIVE_INFINITY) {
     b(this, "min");
     b(this, "max");
-    this.min = new ee(t, r), this.max = new ee(i, a);
+    this.min = new V(t, r), this.max = new V(i, a);
   }
   reset() {
     return this.min.set(Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY), this.max.set(Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY), this;
@@ -187,7 +187,7 @@ class Ae {
   get height() {
     return Math.max(0, this.max.y - this.min.y);
   }
-  center(t = new ee()) {
+  center(t = new V()) {
     return t.set((this.min.x + this.max.x) * 0.5, (this.min.y + this.max.y) * 0.5);
   }
   expandToIncludePoint(t) {
@@ -208,7 +208,7 @@ class Ae {
   transform(t, r = new Ae()) {
     const i = this.min.x, a = this.min.y, n = this.max.x, o = this.max.y;
     r.reset();
-    const s = new ee();
+    const s = new V();
     return t.transformPoint(s.set(i, a), s), r.expandToIncludePoint(s), t.transformPoint(s.set(n, a), s), r.expandToIncludePoint(s), t.transformPoint(s.set(n, o), s), r.expandToIncludePoint(s), t.transformPoint(s.set(i, o), s), r.expandToIncludePoint(s), r;
   }
   isValid() {
@@ -448,11 +448,11 @@ class de {
 }
 class z0 {
   constructor() {
-    b(this, "position", new ee(0, 0));
-    b(this, "scale", new ee(1, 1));
+    b(this, "position", new V(0, 0));
+    b(this, "scale", new V(1, 1));
     b(this, "rotation", 0);
     // in radians
-    b(this, "pivot", new ee(0, 0));
+    b(this, "pivot", new V(0, 0));
     b(this, "localMatrix", new vt());
     b(this, "worldMatrix", new vt());
     b(this, "isLocalDirty", !0);
@@ -490,7 +490,7 @@ class z0 {
   }
 }
 let B0 = 1;
-class x {
+class ee {
   constructor(t = "") {
     b(this, "id");
     b(this, "name");
@@ -566,10 +566,10 @@ class ti {
     b(this, "width");
     b(this, "height");
     b(this, "backgroundColor");
-    this.root = new x("Root"), this.width = t.width ?? 1280, this.height = t.height ?? 720, this.backgroundColor = t.backgroundColor ?? "#0f172a";
+    this.root = new ee("Root"), this.width = t.width ?? 1280, this.height = t.height ?? 720, this.backgroundColor = t.backgroundColor ?? "#0f172a";
   }
   createEntity(t) {
-    const r = new x(t);
+    const r = new ee(t);
     return this.root.addChild(r), r;
   }
   addEntity(t) {
@@ -619,7 +619,7 @@ class ba extends He {
     b(this, "height");
     b(this, "cornerRadius");
     b(this, "anchor");
-    this.width = r.width ?? 100, this.height = r.height ?? 60, this.cornerRadius = r.cornerRadius ?? 0, Array.isArray(r.anchor) ? this.anchor = new ee(r.anchor[0], r.anchor[1]) : r.anchor ? this.anchor = r.anchor.clone() : this.anchor = new ee(0.5, 0.5), r.fill !== void 0 && (this.fill = r.fill ? { color: r.fill } : null), r.stroke && (this.stroke = {
+    this.width = r.width ?? 100, this.height = r.height ?? 60, this.cornerRadius = r.cornerRadius ?? 0, Array.isArray(r.anchor) ? this.anchor = new V(r.anchor[0], r.anchor[1]) : r.anchor && typeof r.anchor.clone == "function" ? this.anchor = r.anchor.clone() : r.anchor && typeof r.anchor == "object" ? this.anchor = new V(r.anchor.x ?? 0.5, r.anchor.y ?? 0.5) : this.anchor = new V(0.5, 0.5), r.fill !== void 0 && (this.fill = r.fill ? { color: r.fill } : null), r.stroke && (this.stroke = {
       color: r.stroke,
       width: r.strokeWidth ?? 2
     });
@@ -636,7 +636,7 @@ class ye extends He {
     b(this, "type", "line");
     b(this, "start");
     b(this, "end");
-    this.fill = null, Array.isArray(r.start) ? this.start = new ee(r.start[0], r.start[1]) : r.start ? this.start = r.start.clone() : this.start = new ee(0, 0), Array.isArray(r.end) ? this.end = new ee(r.end[0], r.end[1]) : r.end ? this.end = r.end.clone() : this.end = new ee(100, 0), this.stroke = {
+    this.fill = null, Array.isArray(r.start) ? this.start = new V(r.start[0], r.start[1]) : r.start && typeof r.start.clone == "function" ? this.start = r.start.clone() : r.start && typeof r.start == "object" ? this.start = new V(r.start.x ?? 0, r.start.y ?? 0) : this.start = new V(0, 0), Array.isArray(r.end) ? this.end = new V(r.end[0], r.end[1]) : r.end && typeof r.end.clone == "function" ? this.end = r.end.clone() : r.end && typeof r.end == "object" ? this.end = new V(r.end.x ?? 100, r.end.y ?? 0) : this.end = new V(100, 0), this.stroke = {
       color: r.color ?? "#38bdf8",
       width: r.width ?? 3,
       dash: r.dash,
@@ -658,7 +658,7 @@ class bt extends He {
     b(this, "headLength");
     b(this, "headAngle");
     b(this, "doubleHeaded");
-    this.fill = null, Array.isArray(r.start) ? this.start = new ee(r.start[0], r.start[1]) : r.start ? this.start = r.start.clone() : this.start = new ee(0, 0), Array.isArray(r.end) ? this.end = new ee(r.end[0], r.end[1]) : r.end ? this.end = r.end.clone() : this.end = new ee(120, 0), this.headLength = r.headLength ?? 14, this.headAngle = r.headAngle ?? Math.PI / 6, this.doubleHeaded = r.doubleHeaded ?? !1, this.stroke = {
+    this.fill = null, Array.isArray(r.start) ? this.start = new V(r.start[0], r.start[1]) : r.start && typeof r.start.clone == "function" ? this.start = r.start.clone() : r.start && typeof r.start == "object" ? this.start = new V(r.start.x ?? 0, r.start.y ?? 0) : this.start = new V(0, 0), Array.isArray(r.end) ? this.end = new V(r.end[0], r.end[1]) : r.end && typeof r.end.clone == "function" ? this.end = r.end.clone() : r.end && typeof r.end == "object" ? this.end = new V(r.end.x ?? 120, r.end.y ?? 0) : this.end = new V(120, 0), this.headLength = r.headLength ?? 14, this.headAngle = r.headAngle ?? Math.PI / 6, this.doubleHeaded = r.doubleHeaded ?? !1, this.stroke = {
       color: r.color ?? "#f59e0b",
       // amber-500
       width: r.width ?? 3,
@@ -706,7 +706,7 @@ class wa extends He {
     b(this, "type", "polygon");
     b(this, "points", []);
     r.points && (this.points = r.points.map(
-      (i) => Array.isArray(i) ? new ee(i[0], i[1]) : i.clone()
+      (i) => Array.isArray(i) ? new V(i[0], i[1]) : i.clone()
     )), r.fill !== void 0 && (this.fill = r.fill ? { color: r.fill } : null), r.stroke && (this.stroke = {
       color: r.stroke,
       width: r.strokeWidth ?? 1
@@ -720,7 +720,7 @@ class wa extends He {
       }
     else
       this.points = r.map(
-        (i) => Array.isArray(i) ? new ee(i[0], i[1]) : i.clone()
+        (i) => Array.isArray(i) ? new V(i[0], i[1]) : i.clone()
       );
   }
   getLocalBounds(r = new Ae()) {
@@ -740,7 +740,7 @@ class $0 extends He {
     b(this, "points", []);
     b(this, "closed", !1);
     r.points && (this.points = r.points.map(
-      (n) => Array.isArray(n) ? new ee(n[0], n[1]) : n.clone()
+      (n) => Array.isArray(n) ? new V(n[0], n[1]) : n && typeof n.clone == "function" ? n.clone() : n && typeof n == "object" ? new V(n.x ?? 0, n.y ?? 0) : new V(0, 0)
     )), this.closed = r.closed ?? !1;
     const i = r.color ?? r.stroke ?? "#0ea5e9", a = r.width ?? r.strokeWidth ?? 3;
     this.stroke = {
@@ -759,7 +759,7 @@ class $0 extends He {
       }
     else
       this.points = r.map(
-        (i) => Array.isArray(i) ? new ee(i[0], i[1]) : i.clone()
+        (i) => Array.isArray(i) ? new V(i[0], i[1]) : i && typeof i.clone == "function" ? i.clone() : i && typeof i == "object" ? new V(i.x ?? 0, i.y ?? 0) : new V(0, 0)
       );
   }
   getLocalBounds(r = new Ae()) {
@@ -5921,19 +5921,19 @@ var La = function(t) {
         throw new Error(`Correct katexImagesData or update code here to support
                     ` + $ + " children.");
       for (var q = 0; q < $; q++) {
-        var j = new ht(A[q]), O = new et([j], {
+        var K = new ht(A[q]), O = new et([K], {
           width: "400em",
           height: W(B),
           viewBox: "0 0 " + l + " " + I,
           preserveAspectRatio: Y[q] + " slice"
-        }), J = dt([R[q]], [O], r);
+        }), Q = dt([R[q]], [O], r);
         if ($ === 1)
           return {
-            span: J,
+            span: Q,
             minWidth: z,
             height: B
           };
-        J.style.height = W(B), M.push(J);
+        Q.style.height = W(B), M.push(Q);
       }
       return {
         span: _(["katex-stretchy"], M, r),
@@ -5977,7 +5977,7 @@ var La = function(t) {
 function On(e) {
   return Nn.has(e);
 }
-function Q(e, t) {
+function x(e, t) {
   if (!e || e.type !== t)
     throw new Error("Expected node of type " + t + ", but got " + (e ? "node of type " + e.type : String(e)));
   return e;
@@ -6009,7 +6009,7 @@ var Wa = (e) => {
     return Wa(e.children[0]);
 }, Ya = (e, t) => {
   var r, i, a;
-  e && e.type === "supsub" ? (i = Q(e.base, "accent"), r = i.base, e.base = r, a = un(te(e, t)), e.base = i) : (i = Q(e, "accent"), r = i.base);
+  e && e.type === "supsub" ? (i = x(e.base, "accent"), r = i.base, e.base = r, a = un(te(e, t)), e.base = i) : (i = x(e, "accent"), r = i.base);
   var n = te(r, t.havingCrampedStyle()), o = i.isShifty && tt(r), s = 0;
   if (o) {
     var l, d;
@@ -6528,7 +6528,7 @@ X({
   numArgs: 1,
   allowedInText: !0,
   handler(e, t) {
-    var r = e.parser, i = Q(t[0], "ordgroup"), a = di(i, "\\@char has non-numeric argument"), n = parseInt(a), o;
+    var r = e.parser, i = x(t[0], "ordgroup"), a = di(i, "\\@char has non-numeric argument"), n = parseInt(a), o;
     if (isNaN(n))
       throw new L("\\@char has non-numeric argument " + a);
     if (n < 0 || n > 1114111)
@@ -6554,7 +6554,7 @@ X({
   allowedInText: !0,
   argTypes: ["color", "original"],
   handler(e, t) {
-    var r = e.parser, i = Q(t[0], "color-token").color, a = t[1];
+    var r = e.parser, i = x(t[0], "color-token").color, a = t[1];
     return {
       type: "color",
       mode: r.mode,
@@ -6572,7 +6572,7 @@ X({
   allowedInText: !0,
   argTypes: ["color"],
   handler(e, t) {
-    var r = e.parser, i = e.breakOnTokenText, a = Q(t[0], "color-token").color;
+    var r = e.parser, i = e.breakOnTokenText, a = x(t[0], "color-token").color;
     r.gullet.macros.set("\\current@color", a);
     var n = r.parseExpression(!0, i);
     return {
@@ -6595,7 +6595,7 @@ X({
       type: "cr",
       mode: i.mode,
       newLine: n,
-      size: a && Q(a, "size").value
+      size: a && x(a, "size").value
     };
   },
   // The following builders are called only at the top level,
@@ -6651,7 +6651,7 @@ X({
     t.consumeSpaces();
     var i = t.fetch();
     if (Kr[i.text])
-      return (r === "\\global" || r === "\\\\globallong") && (i.text = Kr[i.text]), Q(t.parseFunction(), "internal");
+      return (r === "\\global" || r === "\\\\globallong") && (i.text = Kr[i.text]), x(t.parseFunction(), "internal");
     throw new L("Invalid token after macro prefix", i);
   }
 });
@@ -6785,14 +6785,14 @@ var _t = function(t, r, i) {
   }
   var $ = k + A + z, R = Math.max(0, Math.ceil((r - $) / (I * M))), Y = $ + R * I * M, q = a.fontMetrics().axisHeight;
   i && (q *= a.sizeMultiplier);
-  var j = Y / 2 - q, O = [];
+  var K = Y / 2 - q, O = [];
   if (f.length > 0) {
-    var J = Y - k - A, G = Math.round(Y * 1e3), le = an(f, Math.round(J * 1e3)), ue = new ht(f, le), Z = W(g / 1e3), K = W(G / 1e3), V = new et([ue], {
-      width: Z,
-      height: K,
+    var Q = Y - k - A, G = Math.round(Y * 1e3), le = an(f, Math.round(Q * 1e3)), ue = new ht(f, le), J = W(g / 1e3), Z = W(G / 1e3), j = new et([ue], {
+      width: J,
+      height: Z,
       viewBox: "0 0 " + g + " " + G
-    }), me = dt([], [V], a);
-    me.height = G / 1e3, me.style.width = Z, me.style.height = K, O.push({
+    }), me = dt([], [j], a);
+    me.height = G / 1e3, me.style.width = J, me.style.height = Z, O.push({
       type: "elem",
       elem: me
     });
@@ -6808,7 +6808,7 @@ var _t = function(t, r, i) {
   }
   var ne = a.havingBaseStyle(U.TEXT), kt = re({
     positionType: "bottom",
-    positionData: j,
+    positionData: K,
     children: O
   });
   return ui(_(["delimsizing", "mult"], [kt], ne), U.TEXT, a, o);
@@ -7069,7 +7069,7 @@ X({
     ++i.leftrightDepth;
     var a = i.parseExpression(!1);
     --i.leftrightDepth, i.expect("\\right", !1);
-    var n = Q(i.parseFunction(), "leftright-right");
+    var n = x(i.parseFunction(), "leftright-right");
     return {
       type: "leftright",
       mode: i.mode,
@@ -7260,7 +7260,7 @@ X({
   allowedInText: !0,
   argTypes: ["color", "hbox"],
   handler(e, t, r) {
-    var i = e.parser, a = e.funcName, n = Q(t[0], "color-token").color, o = t[1];
+    var i = e.parser, a = e.funcName, n = x(t[0], "color-token").color, o = t[1];
     return {
       type: "enclose",
       mode: i.mode,
@@ -7279,7 +7279,7 @@ X({
   allowedInText: !0,
   argTypes: ["color", "color", "hbox"],
   handler(e, t, r) {
-    var i = e.parser, a = e.funcName, n = Q(t[0], "color-token").color, o = Q(t[1], "color-token").color, s = t[2];
+    var i = e.parser, a = e.funcName, n = x(t[0], "color-token").color, o = x(t[1], "color-token").color, s = t[2];
     return {
       type: "enclose",
       mode: i.mode,
@@ -7518,27 +7518,27 @@ var Ke = function(t, r) {
       var Y = te(I[a], r);
       $ < Y.depth && ($ = Y.depth), B < Y.height && (B = Y.height), R.cells[a] = Y;
     }
-    var q = t.rowGaps[i], j = 0;
-    q && (j = ve(q, r), j > 0 && (j += C, $ < j && ($ = j), j = 0)), t.addJot && i < t.body.length - 1 && ($ += k), R.height = B, R.depth = $, A += B, R.pos = A, A += $ + j, l[i] = R, z(o[i + 1]);
+    var q = t.rowGaps[i], K = 0;
+    q && (K = ve(q, r), K > 0 && (K += C, $ < K && ($ = K), K = 0)), t.addJot && i < t.body.length - 1 && ($ += k), R.height = B, R.depth = $, A += B, R.pos = A, A += $ + K, l[i] = R, z(o[i + 1]);
   }
-  var O = A / 2 + r.fontMetrics().axisHeight, J = t.cols || [], G = [], le, ue, Z = [];
+  var O = A / 2 + r.fontMetrics().axisHeight, Q = t.cols || [], G = [], le, ue, J = [];
   if (t.tags && t.tags.some((Ht) => Ht))
     for (i = 0; i < n; ++i) {
-      var K = l[i], V = K.pos - O, me = t.tags[i], ae = void 0;
-      me === !0 ? ae = _(["eqn-num"], [], r) : me === !1 ? ae = _([], [], r) : ae = _([], Me(me, r, !0), r), ae.depth = K.depth, ae.height = K.height, Z.push({
+      var Z = l[i], j = Z.pos - O, me = t.tags[i], ae = void 0;
+      me === !0 ? ae = _(["eqn-num"], [], r) : me === !1 ? ae = _([], [], r) : ae = _([], Me(me, r, !0), r), ae.depth = Z.depth, ae.height = Z.height, J.push({
         type: "elem",
         elem: ae,
-        shift: V
+        shift: j
       });
     }
   for (
     a = 0, ue = 0;
     // Continue while either there are more columns or more column
     // descriptions, so trailing separators don't get lost.
-    a < s || ue < J.length;
+    a < s || ue < Q.length;
     ++a, ++ue
   ) {
-    for (var Xe, ne = J[ue], kt = !0; ((ki = ne) == null ? void 0 : ki.type) === "separator"; ) {
+    for (var Xe, ne = Q[ue], kt = !0; ((ki = ne) == null ? void 0 : ki.type) === "separator"; ) {
       var ki;
       if (kt || (le = _(["arraycolsep"], []), le.style.width = W(r.fontMetrics().doubleRuleSep), G.push(le)), ne.separator === "|" || ne.separator === ":") {
         var b0 = ne.separator === "|" ? "solid" : "dashed", St = _(["vertical-separator"], [], r);
@@ -7547,7 +7547,7 @@ var Ke = function(t, r) {
         Si && (St.style.verticalAlign = W(-Si)), G.push(St);
       } else
         throw new L("Invalid separator type: " + ne.separator);
-      ue++, ne = J[ue], kt = !1;
+      ue++, ne = Q[ue], kt = !1;
     }
     if (!(a >= s)) {
       var Tt = void 0;
@@ -7600,11 +7600,11 @@ var Ke = function(t, r) {
       children: yr
     });
   }
-  if (Z.length === 0)
+  if (J.length === 0)
     return _(["mord"], [Ft], r);
   var M0 = re({
     positionType: "individualShift",
-    children: Z
+    children: J
   }), P0 = _(["katex-tag"], [M0], r);
   return it([Ft, P0]);
 }, fo = {
@@ -7663,7 +7663,7 @@ var Ke = function(t, r) {
   var f = !s;
   n.body.forEach(function(k) {
     for (var v = 1; v < k.length; v += 2) {
-      var M = Q(k[v], "styling"), C = Q(M.body[0], "ordgroup");
+      var M = x(k[v], "styling"), C = x(M.body[0], "ordgroup");
       C.body.unshift(l);
     }
     if (f)
@@ -7692,7 +7692,7 @@ je({
     numArgs: 1
   },
   handler(e, t) {
-    var r = dr(t[0]), i = r ? [t[0]] : Q(t[0], "ordgroup").body, a = i.map(function(o) {
+    var r = dr(t[0]), i = r ? [t[0]] : x(t[0], "ordgroup").body, a = i.map(function(o) {
       var s = hr(o), l = s.text;
       if ("lcr".includes(l))
         return {
@@ -7792,7 +7792,7 @@ je({
     numArgs: 1
   },
   handler(e, t) {
-    var r = dr(t[0]), i = r ? [t[0]] : Q(t[0], "ordgroup").body, a = i.map(function(s) {
+    var r = dr(t[0]), i = r ? [t[0]] : x(t[0], "ordgroup").body, a = i.map(function(s) {
       var l = hr(s), d = l.text;
       if ("lc".includes(d))
         return {
@@ -7962,7 +7962,7 @@ X({
         parser: r
       }, f = o.handler(c, l, d);
       r.expect("\\end", !1);
-      var g = r.nextToken, m = Q(r.parseFunction(), "environment");
+      var g = r.nextToken, m = x(r.parseFunction(), "environment");
       if (m.name !== n)
         throw new L("Mismatch: \\begin{" + n + "} matched by \\end{" + m.name + "}", g);
       return f;
@@ -8251,16 +8251,16 @@ X({
   allowedInArgument: !0,
   argTypes: ["math", "math", "size", "text", "math", "math"],
   handler(e, t) {
-    var r = e.parser, i = t[4], a = t[5], n = Yt(t[0]), o = n.type === "atom" && n.family === "open" ? ta(n.text) : null, s = Yt(t[1]), l = s.type === "atom" && s.family === "close" ? ta(s.text) : null, d = Q(t[2], "size"), c, f = null;
+    var r = e.parser, i = t[4], a = t[5], n = Yt(t[0]), o = n.type === "atom" && n.family === "open" ? ta(n.text) : null, s = Yt(t[1]), l = s.type === "atom" && s.family === "close" ? ta(s.text) : null, d = x(t[2], "size"), c, f = null;
     d.isBlank ? c = !0 : (f = d.value, c = f.number > 0);
     var g = null, m = t[3];
     if (m.type === "ordgroup") {
       if (m.body.length > 0) {
-        var w = Q(m.body[0], "textord");
+        var w = x(m.body[0], "textord");
         g = ea[Number(w.text)];
       }
     } else
-      m = Q(m, "textord"), g = ea[Number(m.text)];
+      m = x(m, "textord"), g = ea[Number(m.text)];
     return Qa({
       type: "genfrac",
       mode: r.mode,
@@ -8288,7 +8288,7 @@ X({
       type: "infix",
       mode: r.mode,
       replaceWith: "\\\\abovefrac",
-      size: Q(t[0], "size").value,
+      size: x(t[0], "size").value,
       token: i
     };
   }
@@ -8301,7 +8301,7 @@ X({
   handler: (e, t) => {
     var r = e.parser;
     e.funcName;
-    var i = t[0], a = Q(t[1], "infix").size;
+    var i = t[0], a = x(t[1], "infix").size;
     if (!a)
       throw new Error("\\\\abovefrac expected size, but got " + String(a));
     var n = t[2], o = a.number > 0;
@@ -8320,7 +8320,7 @@ X({
 });
 var xa = (e, t) => {
   var r = t.style, i, a;
-  e.type === "supsub" ? (i = e.sup ? te(e.sup, t.havingStyle(r.sup()), t) : te(e.sub, t.havingStyle(r.sub()), t), a = Q(e.base, "horizBrace")) : a = Q(e, "horizBrace");
+  e.type === "supsub" ? (i = e.sup ? te(e.sup, t.havingStyle(r.sup()), t) : te(e.sub, t.havingStyle(r.sub()), t), a = x(e.base, "horizBrace")) : a = x(e, "horizBrace");
   var n = te(a.base, t.havingBaseStyle(U.DISPLAY)), o = lr(a, t), s;
   if (a.isOver ? s = re({
     positionType: "firstBaseline",
@@ -8407,7 +8407,7 @@ X({
   argTypes: ["url", "original"],
   allowedInText: !0,
   handler: (e, t) => {
-    var r = e.parser, i = t[1], a = Q(t[0], "url").url;
+    var r = e.parser, i = t[1], a = x(t[0], "url").url;
     return r.settings.isTrusted({
       command: "\\href",
       url: a
@@ -8434,7 +8434,7 @@ X({
   argTypes: ["url"],
   allowedInText: !0,
   handler: (e, t) => {
-    var r = e.parser, i = Q(t[0], "url").url;
+    var r = e.parser, i = x(t[0], "url").url;
     if (!r.settings.isTrusted({
       command: "\\url",
       url: i
@@ -8494,7 +8494,7 @@ X({
   handler: (e, t) => {
     var r = e.parser, i = e.funcName;
     e.token;
-    var a = Q(t[0], "raw").string, n = t[1];
+    var a = x(t[0], "raw").string, n = t[1];
     r.settings.strict && r.settings.reportNonstrict("htmlExtension", "HTML extension is disabled on strict mode");
     var o, s = {};
     switch (i) {
@@ -8613,7 +8613,7 @@ X({
       unit: "em"
     }, s = "";
     if (r[0])
-      for (var l = Q(r[0], "raw").string, d = l.split(","), c = 0; c < d.length; c++) {
+      for (var l = x(r[0], "raw").string, d = l.split(","), c = 0; c < d.length; c++) {
         var f = d[c].split("=");
         if (f.length === 2) {
           var g = f[1].trim();
@@ -8635,7 +8635,7 @@ X({
           }
         }
       }
-    var m = Q(t[0], "url").url;
+    var m = x(t[0], "url").url;
     return s === "" && (s = m, s = s.replace(/^.*[\\/]/, ""), s = s.substring(0, s.lastIndexOf("."))), i.settings.isTrusted({
       command: "\\includegraphics",
       url: m
@@ -8680,7 +8680,7 @@ X({
   primitive: !0,
   allowedInText: !0,
   handler(e, t) {
-    var r = e.parser, i = e.funcName, a = Q(t[0], "size");
+    var r = e.parser, i = e.funcName, a = x(t[0], "size");
     if (r.settings.strict) {
       var n = i[1] === "m", o = a.value.unit === "mu";
       n ? (o || r.settings.reportNonstrict("mathVsTextUnits", "LaTeX's " + i + " supports only mu units, " + ("not " + a.value.unit + " units")), r.mode !== "math" && r.settings.reportNonstrict("mathVsTextUnits", "LaTeX's " + i + " works only in math mode")) : o && r.settings.reportNonstrict("mathVsTextUnits", "LaTeX's " + i + " doesn't support mu units");
@@ -8895,7 +8895,7 @@ var e0 = (e, t, r, i, a, n, o) => {
   return _(["mop", "op-limits"], v, i);
 }, t0 = /* @__PURE__ */ new Set(["\\smallint"]), r0 = (e, t) => {
   var r, i, a = !1, n;
-  e.type === "supsub" ? (r = e.sup, i = e.sub, n = Q(e.base, "op"), a = !0) : n = Q(e, "op");
+  e.type === "supsub" ? (r = e.sup, i = e.sub, n = x(e.base, "op"), a = !0) : n = x(e, "op");
   var o = t.style, s = !1;
   o.size === U.DISPLAY.size && n.symbol && !t0.has(n.name) && (s = !0);
   var l, d;
@@ -9050,7 +9050,7 @@ X({
 });
 var i0 = (e, t) => {
   var r, i, a = !1, n;
-  e.type === "supsub" ? (r = e.sup, i = e.sub, n = Q(e.base, "operatorname"), a = !0) : n = Q(e, "operatorname");
+  e.type === "supsub" ? (r = e.sup, i = e.sub, n = x(e.base, "operatorname"), a = !0) : n = x(e, "operatorname");
   var o;
   if (n.body.length > 0) {
     for (var s = n.body.map((f) => {
@@ -9217,7 +9217,7 @@ X({
   argTypes: ["size", "hbox"],
   allowedInText: !0,
   handler(e, t) {
-    var r = e.parser, i = Q(t[0], "size").value, a = t[1];
+    var r = e.parser, i = x(t[0], "size").value, a = t[1];
     return {
       type: "raisebox",
       mode: r.mode,
@@ -9293,11 +9293,11 @@ X({
   allowedInMath: !0,
   argTypes: ["size", "size", "size"],
   handler(e, t, r) {
-    var i = e.parser, a = r[0], n = Q(t[0], "size"), o = Q(t[1], "size");
+    var i = e.parser, a = r[0], n = x(t[0], "size"), o = x(t[1], "size");
     return {
       type: "rule",
       mode: i.mode,
-      shift: a && Q(a, "size").value,
+      shift: a && x(a, "size").value,
       width: n.value,
       height: o.value
     };
@@ -9352,7 +9352,7 @@ X({
   numOptionalArgs: 1,
   allowedInText: !0,
   handler: (e, t, r) => {
-    var i = e.parser, a = !1, n = !1, o = r[0] && Q(r[0], "ordgroup");
+    var i = e.parser, a = !1, n = !1, o = r[0] && x(r[0], "ordgroup");
     if (o)
       for (var s, l = 0; l < o.body.length; ++l) {
         var d = o.body[l];
@@ -9596,8 +9596,8 @@ wt({
       });
     else
       throw new Error("supsub must have either sup or sub.");
-    var j = Vr(o, "right") || "mord";
-    return _([j], [o, _(["msupsub"], [I])], t);
+    var K = Vr(o, "right") || "mord";
+    return _([K], [o, _(["msupsub"], [I])], t);
   },
   mathmlBuilder(e, t) {
     var r = !1, i, a;
@@ -14809,7 +14809,7 @@ class as extends He {
     b(this, "labelBackground");
     b(this, "labelFontSize");
     b(this, "showBadge");
-    this.fill = null, Array.isArray(r.start) ? this.start = new ee(r.start[0], r.start[1]) : r.start ? this.start = r.start.clone() : this.start = new ee(0, 0), Array.isArray(r.end) ? this.end = new ee(r.end[0], r.end[1]) : r.end ? this.end = r.end.clone() : this.end = new ee(100, 0), this.height = r.height ?? 40, this.label = r.label, this.labelColor = r.labelColor ?? "#ffffff", this.labelBackground = r.labelBackground ?? "rgba(15, 23, 42, 0.9)", this.labelFontSize = r.labelFontSize ?? 11, this.showBadge = r.showBadge ?? !!r.label, this.stroke = {
+    this.fill = null, Array.isArray(r.start) ? this.start = new V(r.start[0], r.start[1]) : r.start && typeof r.start.clone == "function" ? this.start = r.start.clone() : r.start && typeof r.start == "object" ? this.start = new V(r.start.x ?? 0, r.start.y ?? 0) : this.start = new V(0, 0), Array.isArray(r.end) ? this.end = new V(r.end[0], r.end[1]) : r.end && typeof r.end.clone == "function" ? this.end = r.end.clone() : r.end && typeof r.end == "object" ? this.end = new V(r.end.x ?? 100, r.end.y ?? 0) : this.end = new V(100, 0), this.height = r.height ?? 40, this.label = r.label, this.labelColor = r.labelColor ?? "#ffffff", this.labelBackground = r.labelBackground ?? "rgba(15, 23, 42, 0.9)", this.labelFontSize = r.labelFontSize ?? 11, this.showBadge = r.showBadge ?? !!r.label, this.stroke = {
       color: r.color ?? "#38bdf8",
       width: r.width ?? 2.5,
       dash: r.dash,
@@ -15023,8 +15023,8 @@ class pr {
           if (i.save(), i.beginPath(), i.strokeStyle = ((l = m.stroke) == null ? void 0 : l.color) ?? "#f59e0b", i.fillStyle = ((d = m.stroke) == null ? void 0 : d.color) ?? "#f59e0b", i.lineWidth = ((c = m.stroke) == null ? void 0 : c.width) ?? 3, i.lineCap = "round", i.lineJoin = "round", i.moveTo(m.start.x, m.start.y), i.lineTo(m.end.x, m.end.y), i.stroke(), this.stats.drawCalls++, M > 5) {
             const C = m.headLength, A = m.headAngle, z = m.end.x - C * Math.cos(v - A), I = m.end.y - C * Math.sin(v - A), B = m.end.x - C * Math.cos(v + A), $ = m.end.y - C * Math.sin(v + A);
             if (i.beginPath(), i.moveTo(m.end.x, m.end.y), i.lineTo(z, I), i.lineTo(B, $), i.closePath(), i.fill(), this.stats.drawCalls++, m.doubleHeaded) {
-              const R = m.start.x + C * Math.cos(v - A), Y = m.start.y + C * Math.sin(v - A), q = m.start.x + C * Math.cos(v + A), j = m.start.y + C * Math.sin(v + A);
-              i.beginPath(), i.moveTo(m.start.x, m.start.y), i.lineTo(R, Y), i.lineTo(q, j), i.closePath(), i.fill(), this.stats.drawCalls++;
+              const R = m.start.x + C * Math.cos(v - A), Y = m.start.y + C * Math.sin(v - A), q = m.start.x + C * Math.cos(v + A), K = m.start.y + C * Math.sin(v + A);
+              i.beginPath(), i.moveTo(m.start.x, m.start.y), i.lineTo(R, Y), i.lineTo(q, K), i.closePath(), i.fill(), this.stats.drawCalls++;
             }
           }
           i.restore();
@@ -15231,7 +15231,7 @@ class ns extends He {
     const n = r * 2;
     this.positions[n] = i, this.positions[n + 1] = a;
   }
-  getParticle(r, i = new ee()) {
+  getParticle(r, i = new V()) {
     const a = r * 2;
     return i.set(this.positions[a], this.positions[a + 1]);
   }
@@ -15273,9 +15273,9 @@ class f0 {
     b(this, "axesGroup");
     b(this, "labelsGroup");
     b(this, "plotsGroup");
-    this.id = t.id ?? `CoordinatePlane_${Math.random().toString(36).slice(2, 8)}`, this.root = new x(this.id), this.origin = t.origin ?? [640, 360];
+    this.id = t.id ?? `CoordinatePlane_${Math.random().toString(36).slice(2, 8)}`, this.root = new ee(this.id), this.origin = t.origin ?? [640, 360];
     const r = t.unitSize ?? 60;
-    this.unitX = Array.isArray(r) ? r[0] : r, this.unitY = Array.isArray(r) ? r[1] : r, this.xRange = t.xRange ?? [-5, 5], this.yRange = t.yRange ?? [-4, 4], this.xStep = t.xStep ?? 1, this.yStep = t.yStep ?? 1, this.subdivisions = t.subdivisions ?? 0, this.gridStyle = t.gridStyle ?? "lines", this.dotRadius = t.dotRadius ?? 2.5, this.dotColor = t.dotColor ?? "rgba(148, 163, 184, 0.45)", this.gridColor = t.gridColor ?? "rgba(51, 65, 85, 0.35)", this.subdivisionColor = t.subdivisionColor ?? "rgba(30, 41, 59, 0.2)", this.axisColor = t.axisColor ?? "#94a3b8", this.axisWidth = t.axisWidth ?? 2, this.showArrows = t.showArrows ?? !0, this.showNumbers = t.showNumbers ?? !0, this.labelColor = t.labelColor ?? "#64748b", this.fontSize = t.fontSize ?? 11, this.xAxisLabel = t.xAxisLabel ?? "x", this.yAxisLabel = t.yAxisLabel ?? "y", this.gridGroup = new x(`${this.id}_Grid`), this.axesGroup = new x(`${this.id}_Axes`), this.labelsGroup = new x(`${this.id}_Labels`), this.plotsGroup = new x(`${this.id}_Plots`), this.root.addChild(this.gridGroup), this.root.addChild(this.axesGroup), this.root.addChild(this.labelsGroup), this.root.addChild(this.plotsGroup), this.rebuild();
+    this.unitX = Array.isArray(r) ? r[0] : r, this.unitY = Array.isArray(r) ? r[1] : r, this.xRange = t.xRange ?? [-5, 5], this.yRange = t.yRange ?? [-4, 4], this.xStep = t.xStep ?? 1, this.yStep = t.yStep ?? 1, this.subdivisions = t.subdivisions ?? 0, this.gridStyle = t.gridStyle ?? "lines", this.dotRadius = t.dotRadius ?? 2.5, this.dotColor = t.dotColor ?? "rgba(148, 163, 184, 0.45)", this.gridColor = t.gridColor ?? "rgba(51, 65, 85, 0.35)", this.subdivisionColor = t.subdivisionColor ?? "rgba(30, 41, 59, 0.2)", this.axisColor = t.axisColor ?? "#94a3b8", this.axisWidth = t.axisWidth ?? 2, this.showArrows = t.showArrows ?? !0, this.showNumbers = t.showNumbers ?? !0, this.labelColor = t.labelColor ?? "#64748b", this.fontSize = t.fontSize ?? 11, this.xAxisLabel = t.xAxisLabel ?? "x", this.yAxisLabel = t.yAxisLabel ?? "y", this.gridGroup = new ee(`${this.id}_Grid`), this.axesGroup = new ee(`${this.id}_Axes`), this.labelsGroup = new ee(`${this.id}_Labels`), this.plotsGroup = new ee(`${this.id}_Plots`), this.root.addChild(this.gridGroup), this.root.addChild(this.axesGroup), this.root.addChild(this.labelsGroup), this.root.addChild(this.plotsGroup), this.rebuild();
   }
   /**
    * Converts mathematical coordinate (x, y) to canvas screen pixel coordinate (sx, sy).
@@ -15319,7 +15319,7 @@ class f0 {
     if (this.gridStyle === "dots" || this.gridStyle === "both")
       for (let n = Math.ceil(t / this.xStep) * this.xStep; n <= r + 1e-6; n += this.xStep)
         for (let o = Math.ceil(i / this.yStep) * this.yStep; o <= a + 1e-6; o += this.yStep) {
-          const [s, l] = this.coordsToPoint(n, o), d = new x(`${this.id}_Dot_${n.toFixed(1)}_${o.toFixed(1)}`);
+          const [s, l] = this.coordsToPoint(n, o), d = new ee(`${this.id}_Dot_${n.toFixed(1)}_${o.toFixed(1)}`);
           d.transform.setPosition(s, l), d.addPrimitive(
             new Re({
               radius: this.dotRadius,
@@ -15401,7 +15401,7 @@ class f0 {
       color: this.axisColor,
       width: this.axisWidth
     })), this.xAxisLabel) {
-      const [m, w] = this.coordsToPoint(r, 0), k = new x(`${this.id}_XLabel`);
+      const [m, w] = this.coordsToPoint(r, 0), k = new ee(`${this.id}_XLabel`);
       k.transform.setPosition(m + 16, w), k.addPrimitive(new qe({
         text: this.xAxisLabel,
         color: this.axisColor,
@@ -15412,7 +15412,7 @@ class f0 {
       })), this.labelsGroup.addChild(k);
     }
     if (this.yAxisLabel) {
-      const [m, w] = this.coordsToPoint(0, a), k = new x(`${this.id}_YLabel`);
+      const [m, w] = this.coordsToPoint(0, a), k = new ee(`${this.id}_YLabel`);
       k.transform.setPosition(m, w - 18), k.addPrimitive(new qe({
         text: this.yAxisLabel,
         color: this.axisColor,
@@ -15434,7 +15434,7 @@ class f0 {
         color: this.axisColor,
         width: 1.5
       }));
-      const d = new x(`${this.id}_NumX_${o.toFixed(1)}`);
+      const d = new ee(`${this.id}_NumX_${o.toFixed(1)}`);
       d.transform.setPosition(s, l + 14), d.addPrimitive(new qe({
         text: Number(o.toFixed(2)).toString(),
         color: this.labelColor,
@@ -15452,7 +15452,7 @@ class f0 {
         color: this.axisColor,
         width: 1.5
       }));
-      const d = new x(`${this.id}_NumY_${o.toFixed(1)}`);
+      const d = new ee(`${this.id}_NumY_${o.toFixed(1)}`);
       d.transform.setPosition(s - 10, l), d.addPrimitive(new qe({
         text: Number(o.toFixed(2)).toString(),
         color: this.labelColor,
@@ -15466,7 +15466,7 @@ class f0 {
    * Plots a mathematical function y = f(x) across the plane.
    */
   plot(t, r = {}) {
-    const i = r.xRange ?? this.xRange, a = r.samples ?? 200, n = r.color ?? "#38bdf8", o = r.width ?? 2.5, s = new x(`${this.id}_Plot_${Math.random().toString(36).slice(2, 6)}`), l = (i[1] - i[0]) / a;
+    const i = r.xRange ?? this.xRange, a = r.samples ?? 200, n = r.color ?? "#38bdf8", o = r.width ?? 2.5, s = new ee(`${this.id}_Plot_${Math.random().toString(36).slice(2, 6)}`), l = (i[1] - i[0]) / a;
     let d = null;
     for (let c = 0; c <= a; c++) {
       const f = i[0] + c * l, g = t(f);
@@ -15488,7 +15488,7 @@ class f0 {
    * Plots a parametric curve [x(t), y(t)] for t in [tMin, tMax].
    */
   plotParametric(t, r, i = {}) {
-    const a = i.samples ?? 200, n = i.color ?? "#f59e0b", o = i.width ?? 2.5, s = new x(`${this.id}_Parametric_${Math.random().toString(36).slice(2, 6)}`), l = (r[1] - r[0]) / a;
+    const a = i.samples ?? 200, n = i.color ?? "#f59e0b", o = i.width ?? 2.5, s = new ee(`${this.id}_Parametric_${Math.random().toString(36).slice(2, 6)}`), l = (r[1] - r[0]) / a;
     let d = null;
     for (let c = 0; c <= a; c++) {
       const f = r[0] + c * l, [g, m] = t(f);
@@ -15510,7 +15510,7 @@ class f0 {
    * Plots a 2D vector arrow from origin (or start) to v, with optional component projections.
    */
   plotVector(t, r = {}) {
-    const i = r.start ?? [0, 0], a = r.color ?? "#38bdf8", n = r.width ?? 3, o = r.headLength ?? 12, s = this.coordsToPoint(i[0], i[1]), l = this.coordsToPoint(t[0], t[1]), d = new x(`${this.id}_Vector_${Math.random().toString(36).slice(2, 6)}`);
+    const i = r.start ?? [0, 0], a = r.color ?? "#38bdf8", n = r.width ?? 3, o = r.headLength ?? 12, s = this.coordsToPoint(i[0], i[1]), l = this.coordsToPoint(t[0], t[1]), d = new ee(`${this.id}_Vector_${Math.random().toString(36).slice(2, 6)}`);
     if (d.addPrimitive(new bt({
       start: s,
       end: l,
@@ -15532,7 +15532,7 @@ class f0 {
       }));
     }
     if (r.label) {
-      const c = new x(`${d.name}_Label`);
+      const c = new ee(`${d.name}_Label`);
       c.transform.setPosition(l[0] + 12, l[1] - 12), c.addPrimitive(new qe({
         text: r.label,
         color: a,
@@ -15548,14 +15548,14 @@ class f0 {
    * Plots a marked coordinate point with optional label.
    */
   plotPoint(t, r = {}) {
-    const i = this.coordsToPoint(t[0], t[1]), a = r.color ?? "#ef4444", n = r.radius ?? 5, o = new x(`${this.id}_Point_${Math.random().toString(36).slice(2, 6)}`);
+    const i = this.coordsToPoint(t[0], t[1]), a = r.color ?? "#ef4444", n = r.radius ?? 5, o = new ee(`${this.id}_Point_${Math.random().toString(36).slice(2, 6)}`);
     if (o.transform.setPosition(i[0], i[1]), o.addPrimitive(new Re({
       radius: n,
       fill: a,
       stroke: "#ffffff",
       strokeWidth: 1.5
     })), r.label) {
-      const s = new x(`${o.name}_Label`);
+      const s = new ee(`${o.name}_Label`);
       s.transform.setPosition(n + 6, -n - 4), s.addPrimitive(new qe({
         text: r.label,
         color: a,
@@ -15593,7 +15593,7 @@ class os extends f0 {
     b(this, "polarRays");
     b(this, "polarColor");
     b(this, "polarGroup");
-    this.showPolarGrid = r.showPolarGrid ?? !1, this.highlightUnitCircle = r.highlightUnitCircle ?? !0, this.polarRays = r.polarRays ?? 12, this.polarColor = r.polarColor ?? "rgba(56, 189, 248, 0.18)", this.polarGroup = new x(`${this.id}_PolarGrid`), this.root.children.splice(1, 0, this.polarGroup), (this.showPolarGrid || this.highlightUnitCircle) && this.buildPolarGrid();
+    this.showPolarGrid = r.showPolarGrid ?? !1, this.highlightUnitCircle = r.highlightUnitCircle ?? !0, this.polarRays = r.polarRays ?? 12, this.polarColor = r.polarColor ?? "rgba(56, 189, 248, 0.18)", this.polarGroup = new ee(`${this.id}_PolarGrid`), this.root.children.splice(1, 0, this.polarGroup), (this.showPolarGrid || this.highlightUnitCircle) && this.buildPolarGrid();
   }
   rebuild() {
     super.rebuild(), this.polarGroup && (this.polarGroup.children.length = 0, this.polarGroup.primitives.length = 0, (this.showPolarGrid || this.highlightUnitCircle) && this.buildPolarGrid());
@@ -15610,7 +15610,7 @@ class os extends f0 {
     ), [i, a] = this.origin;
     if (this.showPolarGrid) {
       for (let o = 1; o <= r; o++) {
-        const s = o * this.unitX, l = o === 1, d = new x(`${this.id}_PolarCirc_${o}`);
+        const s = o * this.unitX, l = o === 1, d = new ee(`${this.id}_PolarCirc_${o}`);
         d.transform.setPosition(i, a), d.addPrimitive(new Re({
           radius: s,
           fill: null,
@@ -15629,7 +15629,7 @@ class os extends f0 {
         }));
       }
     } else if (this.highlightUnitCircle) {
-      const n = 1 * this.unitX, o = new x(`${this.id}_UnitCircle`);
+      const n = 1 * this.unitX, o = new ee(`${this.id}_UnitCircle`);
       o.transform.setPosition(i, a), o.addPrimitive(new Re({
         radius: n,
         fill: null,
@@ -15652,7 +15652,7 @@ class os extends f0 {
         color: this.axisColor,
         width: 1.5
       }));
-      const c = new x(`${this.id}_NumRe_${s.toFixed(1)}`);
+      const c = new ee(`${this.id}_NumRe_${s.toFixed(1)}`);
       c.transform.setPosition(l, d + 14), c.addPrimitive(new qe({
         text: Number(s.toFixed(2)).toString(),
         color: this.labelColor,
@@ -15670,7 +15670,7 @@ class os extends f0 {
         color: this.axisColor,
         width: 1.5
       }));
-      const c = Number(s.toFixed(2)), f = c === 1 ? "i" : c === -1 ? "-i" : `${c}i`, g = new x(`${this.id}_NumIm_${s.toFixed(1)}`);
+      const c = Number(s.toFixed(2)), f = c === 1 ? "i" : c === -1 ? "-i" : `${c}i`, g = new ee(`${this.id}_NumIm_${s.toFixed(1)}`);
       g.transform.setPosition(l - 10, d), g.addPrimitive(new qe({
         text: f,
         color: this.labelColor,
@@ -15684,9 +15684,9 @@ class os extends f0 {
    * Plots a complex number z = a + bi as a vector arrow, with optional components and angle arc.
    */
   plotComplex(r, i = {}) {
-    const a = r instanceof de ? r : de.from(r[0], r[1]), n = i.color ?? "#38bdf8", o = i.width ?? 3, [s, l] = this.origin, [d, c] = this.coordsToPoint(a.re, a.im), f = new x(`${this.id}_Complex_${Math.random().toString(36).slice(2, 6)}`);
+    const a = r instanceof de ? r : de.from(r[0], r[1]), n = i.color ?? "#38bdf8", o = i.width ?? 3, [s, l] = this.origin, [d, c] = this.coordsToPoint(a.re, a.im), f = new ee(`${this.id}_Complex_${Math.random().toString(36).slice(2, 6)}`);
     if (i.showModulusCircle && a.modulus > 1e-3) {
-      const k = new x(`${f.name}_ModCircle`);
+      const k = new ee(`${f.name}_ModCircle`);
       k.transform.setPosition(s, l), k.addPrimitive(new Re({
         radius: a.modulus * this.unitX,
         fill: null,
@@ -15728,14 +15728,14 @@ class os extends f0 {
       width: o,
       headLength: 14
     }));
-    const g = new x(`${f.name}_Tip`);
+    const g = new ee(`${f.name}_Tip`);
     g.transform.setPosition(d, c), g.addPrimitive(new Re({
       radius: 5,
       fill: n,
       stroke: "#ffffff",
       strokeWidth: 2
     })), f.addChild(g);
-    const m = i.label ?? `z = ${a.toString()}`, w = new x(`${f.name}_Label`);
+    const m = i.label ?? `z = ${a.toString()}`, w = new ee(`${f.name}_Label`);
     return w.transform.setPosition(d + 12, c - 12), w.addPrimitive(new qe({
       text: m,
       color: n,
@@ -15750,7 +15750,7 @@ class os extends f0 {
    * Connects them into a regular polygon.
    */
   plotRootsOfUnity(r, i = {}) {
-    const a = de.rootsOfUnity(r), n = i.color ?? "#10b981", o = i.radius ?? 5, s = i.connectPolygon ?? !0, l = new x(`${this.id}_Roots_${r}`);
+    const a = de.rootsOfUnity(r), n = i.color ?? "#10b981", o = i.radius ?? 5, s = i.connectPolygon ?? !0, l = new ee(`${this.id}_Roots_${r}`);
     if (s && a.length >= 3) {
       const d = a.map((c) => this.coordsToPoint(c.re, c.im));
       l.addPrimitive(new wa({
@@ -15761,14 +15761,14 @@ class os extends f0 {
       }));
     }
     return a.forEach((d, c) => {
-      const f = this.coordsToPoint(d.re, d.im), g = new x(`${l.name}_Root_${c}`);
+      const f = this.coordsToPoint(d.re, d.im), g = new ee(`${l.name}_Root_${c}`);
       if (g.transform.setPosition(f[0], f[1]), g.addPrimitive(new Re({
         radius: o,
         fill: n,
         stroke: "#ffffff",
         strokeWidth: 1.5
       })), i.labelRoots !== !1) {
-        const m = new x(`${g.name}_Label`), w = 14, k = d.argument;
+        const m = new ee(`${g.name}_Label`), w = 14, k = d.argument;
         m.transform.setPosition(Math.cos(k) * w, -Math.sin(k) * w), m.addPrimitive(new qe({
           text: `ω^${c}`,
           color: n,
@@ -15785,7 +15785,7 @@ class os extends f0 {
    * Plots a complex function mapping w = f(z) for sample points or grid lines.
    */
   plotTransformation(r, i = {}) {
-    const a = i.color ?? "#a855f7", n = i.samples ?? 80, o = new x(`${this.id}_Transform_${Math.random().toString(36).slice(2, 6)}`), s = 2 * Math.PI / n;
+    const a = i.color ?? "#a855f7", n = i.samples ?? 80, o = new ee(`${this.id}_Transform_${Math.random().toString(36).slice(2, 6)}`), s = 2 * Math.PI / n;
     let l = null;
     for (let d = 0; d <= n; d++) {
       const c = d * s, f = de.fromPolar(1, c), g = r(f);
@@ -16069,12 +16069,12 @@ class hs {
       case "line": {
         const f = t, g = f.start.x, m = f.start.y, w = f.end.x, k = f.end.y, v = w - g, M = k - m, C = Math.hypot(v, M);
         if (C < 1e-4) break;
-        const A = Math.atan2(M, v), z = (g + w) * 0.5, I = (m + k) * 0.5, B = C * 0.5, $ = (((n = f.stroke) == null ? void 0 : n.width) ?? 2) * 0.5, R = Math.cos(A), Y = Math.sin(A), q = R * B, j = Y * B, O = -Y * $, J = R * $, G = a, le = new Float32Array([
-          G[0] * q + G[3] * j,
-          G[1] * q + G[4] * j,
+        const A = Math.atan2(M, v), z = (g + w) * 0.5, I = (m + k) * 0.5, B = C * 0.5, $ = (((n = f.stroke) == null ? void 0 : n.width) ?? 2) * 0.5, R = Math.cos(A), Y = Math.sin(A), q = R * B, K = Y * B, O = -Y * $, Q = R * $, G = a, le = new Float32Array([
+          G[0] * q + G[3] * K,
+          G[1] * q + G[4] * K,
           0,
-          G[0] * O + G[3] * J,
-          G[1] * O + G[4] * J,
+          G[0] * O + G[3] * Q,
+          G[1] * O + G[4] * Q,
           0,
           G[0] * z + G[3] * I + G[6],
           G[1] * z + G[4] * I + G[7],
@@ -16088,34 +16088,34 @@ class hs {
       case "arrow": {
         const f = t, g = f.start.x, m = f.start.y, w = f.end.x, k = f.end.y, v = w - g, M = k - m, C = Math.hypot(v, M);
         if (C < 1e-4) break;
-        const A = this.hexToRgba(((s = f.stroke) == null ? void 0 : s.color) ?? "#f59e0b"), I = (((l = f.stroke) == null ? void 0 : l.width) ?? 3) * 0.5, B = Math.atan2(M, v), $ = Math.cos(B), R = Math.sin(B), Y = Math.min(C * 0.5, f.headLength), q = Math.max(0, C - Y * (f.doubleHeaded ? 2 : 1)), j = f.doubleHeaded ? (g + w) * 0.5 : (g + (w - $ * Y)) * 0.5, O = f.doubleHeaded ? (m + k) * 0.5 : (m + (k - R * Y)) * 0.5;
+        const A = this.hexToRgba(((s = f.stroke) == null ? void 0 : s.color) ?? "#f59e0b"), I = (((l = f.stroke) == null ? void 0 : l.width) ?? 3) * 0.5, B = Math.atan2(M, v), $ = Math.cos(B), R = Math.sin(B), Y = Math.min(C * 0.5, f.headLength), q = Math.max(0, C - Y * (f.doubleHeaded ? 2 : 1)), K = f.doubleHeaded ? (g + w) * 0.5 : (g + (w - $ * Y)) * 0.5, O = f.doubleHeaded ? (m + k) * 0.5 : (m + (k - R * Y)) * 0.5;
         if (i.bindVertexArray(this.quadVao), i.uniform1i(this.uShapeTypeLoc, 0), i.uniform4fv(this.uFillColorLoc, A), i.uniform4f(this.uStrokeColorLoc, 0, 0, 0, 0), i.uniform1f(this.uStrokeWidthLoc, 0), q > 0) {
-          const V = $ * q * 0.5, me = R * q * 0.5, ae = -R * I, Xe = $ * I, ne = a, kt = new Float32Array([
-            ne[0] * V + ne[3] * me,
-            ne[1] * V + ne[4] * me,
+          const j = $ * q * 0.5, me = R * q * 0.5, ae = -R * I, Xe = $ * I, ne = a, kt = new Float32Array([
+            ne[0] * j + ne[3] * me,
+            ne[1] * j + ne[4] * me,
             0,
             ne[0] * ae + ne[3] * Xe,
             ne[1] * ae + ne[4] * Xe,
             0,
-            ne[0] * j + ne[3] * O + ne[6],
-            ne[1] * j + ne[4] * O + ne[7],
+            ne[0] * K + ne[3] * O + ne[6],
+            ne[1] * K + ne[4] * O + ne[7],
             1
           ]);
           i.uniformMatrix3fv(this.uModelLoc, !1, kt), i.drawArrays(i.TRIANGLES, 0, 6), this.stats.drawCalls++;
         }
-        const J = f.headAngle, G = w - Y * Math.cos(B - J), le = k - Y * Math.sin(B - J), ue = w - Y * Math.cos(B + J), Z = k - Y * Math.sin(B + J), K = new Float32Array([
+        const Q = f.headAngle, G = w - Y * Math.cos(B - Q), le = k - Y * Math.sin(B - Q), ue = w - Y * Math.cos(B + Q), J = k - Y * Math.sin(B + Q), Z = new Float32Array([
           w,
           k,
           G,
           le,
           ue,
-          Z
+          J
         ]);
-        if (i.bindVertexArray(this.polyVao), i.bindBuffer(i.ARRAY_BUFFER, this.polyVbo), i.bufferData(i.ARRAY_BUFFER, K, i.DYNAMIC_DRAW), i.uniformMatrix3fv(this.uModelLoc, !1, a), i.drawArrays(i.TRIANGLES, 0, 3), this.stats.drawCalls++, f.doubleHeaded) {
-          const V = g + Y * Math.cos(B - J), me = m + Y * Math.sin(B - J), ae = g + Y * Math.cos(B + J), Xe = m + Y * Math.sin(B + J), ne = new Float32Array([
+        if (i.bindVertexArray(this.polyVao), i.bindBuffer(i.ARRAY_BUFFER, this.polyVbo), i.bufferData(i.ARRAY_BUFFER, Z, i.DYNAMIC_DRAW), i.uniformMatrix3fv(this.uModelLoc, !1, a), i.drawArrays(i.TRIANGLES, 0, 3), this.stats.drawCalls++, f.doubleHeaded) {
+          const j = g + Y * Math.cos(B - Q), me = m + Y * Math.sin(B - Q), ae = g + Y * Math.cos(B + Q), Xe = m + Y * Math.sin(B + Q), ne = new Float32Array([
             g,
             m,
-            V,
+            j,
             me,
             ae,
             Xe
@@ -16138,17 +16138,17 @@ class hs {
           const C = this.hexToRgba(f.stroke.color), z = (f.stroke.width || 1) * 0.5;
           i.bindVertexArray(this.quadVao), i.uniform4fv(this.uFillColorLoc, C);
           for (let I = 0; I < g.length; I++) {
-            const B = (I + 1) % g.length, $ = g[I].x !== void 0 ? g[I].x : g[I][0], R = g[I].y !== void 0 ? g[I].y : g[I][1], Y = g[B].x !== void 0 ? g[B].x : g[B][0], q = g[B].y !== void 0 ? g[B].y : g[B][1], j = Y - $, O = q - R, J = Math.hypot(j, O);
-            if (J < 1e-4) continue;
-            const G = Math.atan2(O, j), le = Math.cos(G) * J * 0.5, ue = Math.sin(G) * J * 0.5, Z = -Math.sin(G) * z, K = Math.cos(G) * z, V = ($ + Y) * 0.5, me = (R + q) * 0.5, ae = a, Xe = new Float32Array([
+            const B = (I + 1) % g.length, $ = g[I].x !== void 0 ? g[I].x : g[I][0], R = g[I].y !== void 0 ? g[I].y : g[I][1], Y = g[B].x !== void 0 ? g[B].x : g[B][0], q = g[B].y !== void 0 ? g[B].y : g[B][1], K = Y - $, O = q - R, Q = Math.hypot(K, O);
+            if (Q < 1e-4) continue;
+            const G = Math.atan2(O, K), le = Math.cos(G) * Q * 0.5, ue = Math.sin(G) * Q * 0.5, J = -Math.sin(G) * z, Z = Math.cos(G) * z, j = ($ + Y) * 0.5, me = (R + q) * 0.5, ae = a, Xe = new Float32Array([
               ae[0] * le + ae[3] * ue,
               ae[1] * le + ae[4] * ue,
               0,
-              ae[0] * Z + ae[3] * K,
-              ae[1] * Z + ae[4] * K,
+              ae[0] * J + ae[3] * Z,
+              ae[1] * J + ae[4] * Z,
               0,
-              ae[0] * V + ae[3] * me + ae[6],
-              ae[1] * V + ae[4] * me + ae[7],
+              ae[0] * j + ae[3] * me + ae[6],
+              ae[1] * j + ae[4] * me + ae[7],
               1
             ]);
             i.uniformMatrix3fv(this.uModelLoc, !1, Xe), i.drawArrays(i.TRIANGLES, 0, 6), this.stats.drawCalls++;
@@ -16173,8 +16173,8 @@ class hs {
         f.align === "left" ? I = A : f.align === "right" && (I = -A);
         let B = 0;
         f.baseline === "top" ? B = z : (f.baseline === "bottom" || f.baseline === "alphabetic") && (B = -z);
-        const $ = new Float32Array(a), R = $[0], Y = $[1], q = $[3], j = $[4], O = $[6], J = $[7];
-        $[0] = R * A, $[1] = Y * A, $[3] = q * z, $[4] = j * z, $[6] = R * I + q * B + O, $[7] = Y * I + j * B + J, i.bindVertexArray(this.quadVao), i.activeTexture(i.TEXTURE0), i.bindTexture(i.TEXTURE_2D, C.texture), i.uniform1i(this.uTextureLoc, 0), i.uniformMatrix3fv(this.uModelLoc, !1, $), i.uniform1i(this.uShapeTypeLoc, 2), i.uniform2f(this.uDimensionsLoc, C.width, C.height), i.drawArrays(i.TRIANGLES, 0, 6), this.stats.drawCalls++;
+        const $ = new Float32Array(a), R = $[0], Y = $[1], q = $[3], K = $[4], O = $[6], Q = $[7];
+        $[0] = R * A, $[1] = Y * A, $[3] = q * z, $[4] = K * z, $[6] = R * I + q * B + O, $[7] = Y * I + K * B + Q, i.bindVertexArray(this.quadVao), i.activeTexture(i.TEXTURE0), i.bindTexture(i.TEXTURE_2D, C.texture), i.uniform1i(this.uTextureLoc, 0), i.uniformMatrix3fv(this.uModelLoc, !1, $), i.uniform1i(this.uShapeTypeLoc, 2), i.uniform2f(this.uDimensionsLoc, C.width, C.height), i.drawArrays(i.TRIANGLES, 0, 6), this.stats.drawCalls++;
         break;
       }
       case "particles": {
@@ -16515,7 +16515,7 @@ class ce {
   getBounds(t = new Ae()) {
     return this.entity.getWorldBounds(t);
   }
-  getPosition(t = new ee()) {
+  getPosition(t = new V()) {
     return t.copy(this.entity.transform.position);
   }
 }
@@ -16709,7 +16709,7 @@ class zt {
       backgroundColor: n
     }), s = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Map();
     for (const m of r.entities) {
-      const w = new x(m.name || m.id);
+      const w = new ee(m.name || m.id);
       if (m.transform && (m.transform.position && w.transform.setPosition(m.transform.position[0], m.transform.position[1]), m.transform.rotation !== void 0 ? w.transform.setRotation(m.transform.rotation) : m.transform.rotationDeg !== void 0 && w.transform.setRotation(m.transform.rotationDeg * Math.PI / 180), m.transform.scale !== void 0 && (Array.isArray(m.transform.scale) ? w.transform.setScale(m.transform.scale[0], m.transform.scale[1]) : w.transform.setScale(m.transform.scale))), m.opacity !== void 0 && (w.opacity = m.opacity), m.visible !== void 0 && (w.visible = m.visible), m.primitives)
         for (const k of m.primitives) {
           const v = zt.createPrimitive(k);
@@ -16783,8 +16783,8 @@ class zt {
             if (Y !== void 0 && (Array.isArray(Y) ? I.transform.setScale(Y[0], Y[1]) : I.transform.setScale(Y)), B.primitives && Array.isArray(B.primitives)) {
               I.primitives = [];
               for (const q of B.primitives) {
-                const j = zt.createPrimitive(q);
-                j && I.addPrimitive(j);
+                const K = zt.createPrimitive(q);
+                K && I.addPrimitive(K);
               }
             }
           }
@@ -17699,7 +17699,7 @@ class Ms {
     b(this, "description", "Free testing via HanaokaYuzu/Gemini-API or local Python FastAPI reverse proxy server");
   }
   async generate(t, r, i, a) {
-    var z, I, B, $, R, Y, q, j, O, J, G, le, ue;
+    var z, I, B, $, R, Y, q, K, O, Q, G, le, ue;
     const n = performance.now(), o = (((z = a.baseUrl) == null ? void 0 : z.trim()) || "http://localhost:5000").replace(/\/+$/, ""), s = ((I = a.modelName) == null ? void 0 : I.trim()) || "gemini-2.0-flash", l = bi(
       a.systemPrompt,
       a.customInstructions,
@@ -17715,9 +17715,9 @@ class Ms {
       model: s,
       messages: [
         { role: "system", content: l },
-        ...r.slice(-6).map((Z) => ({
-          role: Z.role === "model" ? "assistant" : Z.role,
-          content: Z.content
+        ...r.slice(-6).map((J) => ({
+          role: J.role === "model" ? "assistant" : J.role,
+          content: J.content
         })),
         { role: "user", content: t }
       ],
@@ -17732,23 +17732,23 @@ class Ms {
       `${o}/generate`
     ];
     let m = null;
-    for (const Z of g)
+    for (const J of g)
       try {
-        const K = await fetch(Z, {
+        const Z = await fetch(J, {
           method: "POST",
           headers: d,
           body: JSON.stringify(c)
         });
-        if (K.ok) {
-          f = await K.json();
+        if (Z.ok) {
+          f = await Z.json();
           break;
-        } else if (K.status !== 404) {
-          const V = await K.text();
-          throw new Error(`Proxy error (${K.status}): ${V}`);
+        } else if (Z.status !== 404) {
+          const j = await Z.text();
+          throw new Error(`Proxy error (${Z.status}): ${j}`);
         }
-      } catch (K) {
-        if (m = K, K.message && !K.message.includes("Failed to fetch") && !K.message.includes("404"))
-          throw K;
+      } catch (Z) {
+        if (m = Z, Z.message && !Z.message.includes("Failed to fetch") && !Z.message.includes("404"))
+          throw Z;
       }
     if (!f)
       throw new Error(
@@ -17758,37 +17758,37 @@ class Ms {
     let k = "";
     const v = [], M = (R = f.choices) == null ? void 0 : R[0];
     if (M) {
-      const Z = M.message || {};
-      if (k = Z.content || "", Array.isArray(Z.tool_calls))
-        for (const K of Z.tool_calls)
+      const J = M.message || {};
+      if (k = J.content || "", Array.isArray(J.tool_calls))
+        for (const Z of J.tool_calls)
           try {
-            const V = typeof ((Y = K.function) == null ? void 0 : Y.arguments) == "string" ? JSON.parse(K.function.arguments) : ((q = K.function) == null ? void 0 : q.arguments) || {};
-            v.push({ name: K.function.name, args: V });
+            const j = typeof ((Y = Z.function) == null ? void 0 : Y.arguments) == "string" ? JSON.parse(Z.function.arguments) : ((q = Z.function) == null ? void 0 : q.arguments) || {};
+            v.push({ name: Z.function.name, args: j });
           } catch {
           }
     } else if ((f.text || f.response || f.content) && (k = f.text || f.response || f.content || "", Array.isArray(f.actions)))
-      for (const Z of f.actions)
-        (Z.tool || Z.name) && v.push({ name: Z.tool || Z.name, args: Z.args || Z.parameters || {} });
+      for (const J of f.actions)
+        (J.tool || J.name) && v.push({ name: J.tool || J.name, args: J.args || J.parameters || {} });
     const { cleanText: C, toolCalls: A } = g0(k);
     if (v.push(...A), v.length === 0) {
-      const Z = t.toLowerCase(), K = t.match(/\(?\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)?/);
-      if (Z.includes("vector") || Z.includes("arrow")) {
-        const V = K ? parseFloat(K[1]) : ((J = (O = (j = i == null ? void 0 : i.shapes) == null ? void 0 : j.triangle) == null ? void 0 : O.C) == null ? void 0 : J[0]) ?? 2, me = K ? parseFloat(K[2]) : ((ue = (le = (G = i == null ? void 0 : i.shapes) == null ? void 0 : G.triangle) == null ? void 0 : le.C) == null ? void 0 : ue[1]) ?? 4;
+      const J = t.toLowerCase(), Z = t.match(/\(?\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)?/);
+      if (J.includes("vector") || J.includes("arrow")) {
+        const j = Z ? parseFloat(Z[1]) : ((Q = (O = (K = i == null ? void 0 : i.shapes) == null ? void 0 : K.triangle) == null ? void 0 : O.C) == null ? void 0 : Q[0]) ?? 2, me = Z ? parseFloat(Z[2]) : ((ue = (le = (G = i == null ? void 0 : i.shapes) == null ? void 0 : G.triangle) == null ? void 0 : le.C) == null ? void 0 : ue[1]) ?? 4;
         v.push({ name: "lock_user_input", args: { reason: "Demonstrating 2D Vector & Components" } }), v.push({ name: "clear_highlights", args: {} }), v.push({
           name: "draw_vector",
           args: {
             startX: 0,
             startY: 0,
-            endX: V,
+            endX: j,
             endY: me,
-            label: `\\vec{v} = (${V}, ${me})`,
+            label: `\\vec{v} = (${j}, ${me})`,
             showComponents: !0,
             durationMs: 7e3
           }
-        }), v.push({ name: "highlight_point", args: { x: V, y: me, label: `Point (${V}, ${me})`, durationMs: 6e3 } }), v.push({ name: "unlock_user_input", args: {} });
-      } else if (K && (Z.includes("where") || Z.includes("locate") || Z.includes("find") || Z.includes("show") || Z.includes("point"))) {
-        const V = parseFloat(K[1]), me = parseFloat(K[2]);
-        v.push({ name: "locate_coordinate", args: { x: V, y: me, label: `(${V}, ${me})`, durationMs: 5e3 } });
+        }), v.push({ name: "highlight_point", args: { x: j, y: me, label: `Point (${j}, ${me})`, durationMs: 6e3 } }), v.push({ name: "unlock_user_input", args: {} });
+      } else if (Z && (J.includes("where") || J.includes("locate") || J.includes("find") || J.includes("show") || J.includes("point"))) {
+        const j = parseFloat(Z[1]), me = parseFloat(Z[2]);
+        v.push({ name: "locate_coordinate", args: { x: j, y: me, label: `(${j}, ${me})`, durationMs: 5e3 } });
       }
     }
     return {
@@ -17861,7 +17861,7 @@ class Ps {
     b(this, "description", "Connects to any OpenAI-compatible endpoint (Local Ollama, LM Studio, or cloud providers)");
   }
   async generate(t, r, i, a) {
-    var B, $, R, Y, q, j;
+    var B, $, R, Y, q, K;
     const n = performance.now(), o = (((B = a.baseUrl) == null ? void 0 : B.trim()) || "http://localhost:11434").replace(/\/+$/, ""), s = (($ = a.modelName) == null ? void 0 : $.trim()) || "llama3.2", l = bi(
       a.systemPrompt,
       a.customInstructions,
@@ -17904,8 +17904,8 @@ class Ps {
     if (Array.isArray(M.tool_calls))
       for (const O of M.tool_calls)
         try {
-          const J = typeof ((q = O.function) == null ? void 0 : q.arguments) == "string" ? JSON.parse(O.function.arguments) : ((j = O.function) == null ? void 0 : j.arguments) || {};
-          A.push({ name: O.function.name, args: J });
+          const Q = typeof ((q = O.function) == null ? void 0 : q.arguments) == "string" ? JSON.parse(O.function.arguments) : ((K = O.function) == null ? void 0 : K.arguments) || {};
+          A.push({ name: O.function.name, args: Q });
         } catch {
         }
     const { cleanText: z, toolCalls: I } = g0(C);
@@ -18096,7 +18096,7 @@ class Ws {
       apiKey: this.apiKey,
       modelName: this.modelName,
       providerId: "gemini-proxy"
-    }), this.highlightLayer = new x("AIHighlightLayer"), this.scene.scene.root.addChild(this.highlightLayer);
+    }), this.highlightLayer = new ee("AIHighlightLayer"), this.scene.scene.root.addChild(this.highlightLayer);
   }
   getProviderManager() {
     return this.providerManager;
@@ -18130,7 +18130,7 @@ class Ws {
    */
   highlightPoint(t, r, i, a = 3500) {
     var c;
-    const [n, o] = this.coordinatePlane.coordsToPoint(t, r), s = new x(`Beacon_${t}_${r}_${Date.now()}`);
+    const [n, o] = this.coordinatePlane.coordsToPoint(t, r), s = new ee(`Beacon_${t}_${r}_${Date.now()}`);
     s.transform.setPosition(n, o), s.addPrimitive(
       new Re({
         radius: 6,
@@ -18226,7 +18226,7 @@ class Ws {
   drawVector(t, r, i = 0, a = 0, n, o = "#38bdf8", s = !0, l = 6e3) {
     var O;
     this.options.onDrawVector && this.options.onDrawVector(i, a, t, r, n, o, s, l);
-    const [d, c] = this.coordinatePlane.coordsToPoint(i, a), [f, g] = this.coordinatePlane.coordsToPoint(t, r), m = new x(`Vector_${Date.now()}`), w = new bt({
+    const [d, c] = this.coordinatePlane.coordsToPoint(i, a), [f, g] = this.coordinatePlane.coordsToPoint(t, r), m = new ee(`Vector_${Date.now()}`), w = new bt({
       start: [d, c],
       end: [f, g],
       color: o,
@@ -18239,14 +18239,14 @@ class Ws {
       fill: o,
       stroke: "#ffffff",
       strokeWidth: 1.5
-    }), v = new x("Tail");
+    }), v = new ee("Tail");
     v.transform.setPosition(d, c), v.addPrimitive(k), m.addChild(v);
     const M = new Re({
       radius: 7,
       fill: "rgba(56, 189, 248, 0.4)",
       stroke: o,
       strokeWidth: 2
-    }), C = new x("Tip");
+    }), C = new ee("Tip");
     C.transform.setPosition(f, g), C.addPrimitive(M), m.addChild(C), s && (i !== t || a !== r) && (m.addPrimitive(
       new ye({
         start: [d, c],
@@ -18276,12 +18276,12 @@ class Ws {
       borderRadius: 6
     }).at(R, Y - 32);
     (O = q == null ? void 0 : q.entity) != null && O.id && this.activeLatexIds.add(q.entity.id);
-    const j = window.setTimeout(() => {
+    const K = window.setTimeout(() => {
       var G;
-      const J = this.highlightLayer.children.indexOf(m);
-      J !== -1 && this.highlightLayer.children.splice(J, 1), (G = q == null ? void 0 : q.entity) != null && G.id && (this.scene.removeLatex(q.entity.id), this.activeLatexIds.delete(q.entity.id));
+      const Q = this.highlightLayer.children.indexOf(m);
+      Q !== -1 && this.highlightLayer.children.splice(Q, 1), (G = q == null ? void 0 : q.entity) != null && G.id && (this.scene.removeLatex(q.entity.id), this.activeLatexIds.delete(q.entity.id));
     }, l);
-    this.activeBeaconTimers.push(j);
+    this.activeBeaconTimers.push(K);
   }
   /**
    * Clears all active beacons and highlights.
@@ -18876,34 +18876,34 @@ class Is {
       Y && Y.primitives[0] && (Y.transform.setPosition(M + m, C + w), Y.primitives[0].width = k, Y.primitives[0].height = v, Y.transform.markDirty());
       const q = i.get("rect_corner_label");
       q && (q.transform.setPosition(M + m + k / 2, C + w + v / 2), q.transform.markDirty());
-      const j = i.get("dim_u_arrow");
-      if (j && j.primitives[0]) {
-        const V = j.primitives[0];
-        (a = V.start) != null && a.set && V.start.set(M, 505), (n = V.end) != null && n.set && V.end.set(M + m, 505);
+      const K = i.get("dim_u_arrow");
+      if (K && K.primitives[0]) {
+        const j = K.primitives[0];
+        (a = j.start) != null && a.set && j.start.set(M, 505), (n = j.end) != null && n.set && j.end.set(M + m, 505);
       }
       const O = i.get("dim_u_label");
       O && (O.transform.setPosition(M + m / 2, 530), O.transform.markDirty(), O.primitives[0] && (O.primitives[0].text = `Width: u = ${Math.round(m)}px`));
-      const J = i.get("dim_du_arrow");
-      if (J && J.primitives[0]) {
-        const V = J.primitives[0];
-        (o = V.start) != null && o.set && V.start.set(M + m, 505), (s = V.end) != null && s.set && V.end.set(M + m + k, 505);
+      const Q = i.get("dim_du_arrow");
+      if (Q && Q.primitives[0]) {
+        const j = Q.primitives[0];
+        (o = j.start) != null && o.set && j.start.set(M + m, 505), (s = j.end) != null && s.set && j.end.set(M + m + k, 505);
       }
       const G = i.get("dim_du_label");
       G && (G.transform.setPosition(M + m + k / 2, 530), G.transform.markDirty(), G.primitives[0] && (G.primitives[0].text = `Δu = ${Math.round(k)}px`));
       const le = i.get("dim_v_arrow");
       if (le && le.primitives[0]) {
-        const V = le.primitives[0];
-        (l = V.start) != null && l.set && V.start.set(145, C), (d = V.end) != null && d.set && V.end.set(145, C + w);
+        const j = le.primitives[0];
+        (l = j.start) != null && l.set && j.start.set(145, C), (d = j.end) != null && d.set && j.end.set(145, C + w);
       }
       const ue = i.get("dim_v_label");
       ue && (ue.transform.setPosition(115, C + w / 2), ue.transform.markDirty(), ue.primitives[0] && (ue.primitives[0].text = `v = ${Math.round(w)}px`));
-      const Z = i.get("dim_dv_arrow");
-      if (Z && Z.primitives[0]) {
-        const V = Z.primitives[0];
-        (c = V.start) != null && c.set && V.start.set(145, C + w), (f = V.end) != null && f.set && V.end.set(145, C + w + v);
+      const J = i.get("dim_dv_arrow");
+      if (J && J.primitives[0]) {
+        const j = J.primitives[0];
+        (c = j.start) != null && c.set && j.start.set(145, C + w), (f = j.end) != null && f.set && j.end.set(145, C + w + v);
       }
-      const K = i.get("dim_dv_label");
-      K && (K.transform.setPosition(115, C + w + v / 2), K.transform.markDirty(), K.primitives[0] && (K.primitives[0].text = `Δv = ${Math.round(v)}px`));
+      const Z = i.get("dim_dv_label");
+      Z && (Z.transform.setPosition(115, C + w + v / 2), Z.transform.markDirty(), Z.primitives[0] && (Z.primitives[0].text = `Δv = ${Math.round(v)}px`));
     }
     if (t) {
       const m = this.getCurrentStep(), w = (g = m == null ? void 0 : m.controls) == null ? void 0 : g.find((k) => k.id === t);
@@ -19258,7 +19258,7 @@ export {
   y0 as DEFAULT_BASE_SYSTEM_PROMPT,
   _r as Easing,
   vi as Engine,
-  x as Entity,
+  ee as Entity,
   ce as FluentEntity,
   Cs as GeminiOfficialProvider,
   Ms as GeminiProxyProvider,
@@ -19290,7 +19290,7 @@ export {
   vs as Timeline,
   z0 as Transform2D,
   ft as Tween,
-  ee as Vec2,
+  V as Vec2,
   va as VisualLearningModel,
   bs as VisualScene,
   hs as WebGLRenderer,

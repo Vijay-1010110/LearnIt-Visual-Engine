@@ -38,16 +38,20 @@ export class ParabolicArc extends Primitive {
 
     if (Array.isArray(options.start)) {
       this.start = new Vec2(options.start[0], options.start[1]);
-    } else if (options.start) {
-      this.start = options.start.clone();
+    } else if (options.start && typeof (options.start as any).clone === 'function') {
+      this.start = (options.start as Vec2).clone();
+    } else if (options.start && typeof options.start === 'object') {
+      this.start = new Vec2((options.start as any).x ?? 0, (options.start as any).y ?? 0);
     } else {
       this.start = new Vec2(0, 0);
     }
 
     if (Array.isArray(options.end)) {
       this.end = new Vec2(options.end[0], options.end[1]);
-    } else if (options.end) {
-      this.end = options.end.clone();
+    } else if (options.end && typeof (options.end as any).clone === 'function') {
+      this.end = (options.end as Vec2).clone();
+    } else if (options.end && typeof options.end === 'object') {
+      this.end = new Vec2((options.end as any).x ?? 100, (options.end as any).y ?? 0);
     } else {
       this.end = new Vec2(100, 0);
     }

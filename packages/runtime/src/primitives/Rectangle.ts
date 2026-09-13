@@ -27,8 +27,10 @@ export class Rectangle extends Primitive {
 
     if (Array.isArray(options.anchor)) {
       this.anchor = new Vec2(options.anchor[0], options.anchor[1]);
-    } else if (options.anchor) {
-      this.anchor = options.anchor.clone();
+    } else if (options.anchor && typeof (options.anchor as any).clone === 'function') {
+      this.anchor = (options.anchor as Vec2).clone();
+    } else if (options.anchor && typeof options.anchor === 'object') {
+      this.anchor = new Vec2((options.anchor as any).x ?? 0.5, (options.anchor as any).y ?? 0.5);
     } else {
       this.anchor = new Vec2(0.5, 0.5); // Center origin by default
     }

@@ -31,7 +31,13 @@ export class Path extends Primitive {
 
     if (options.points) {
       this.points = options.points.map((p) =>
-        Array.isArray(p) ? new Vec2(p[0], p[1]) : p.clone()
+        Array.isArray(p)
+          ? new Vec2(p[0], p[1])
+          : p && typeof (p as any).clone === 'function'
+          ? (p as Vec2).clone()
+          : p && typeof p === 'object'
+          ? new Vec2((p as any).x ?? 0, (p as any).y ?? 0)
+          : new Vec2(0, 0)
       );
     }
 
@@ -69,7 +75,13 @@ export class Path extends Primitive {
       }
     } else {
       this.points = pts.map((p) =>
-        Array.isArray(p) ? new Vec2(p[0], p[1]) : p.clone()
+        Array.isArray(p)
+          ? new Vec2(p[0], p[1])
+          : p && typeof (p as any).clone === 'function'
+          ? (p as Vec2).clone()
+          : p && typeof p === 'object'
+          ? new Vec2((p as any).x ?? 0, (p as any).y ?? 0)
+          : new Vec2(0, 0)
       );
     }
   }

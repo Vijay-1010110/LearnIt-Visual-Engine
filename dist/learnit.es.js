@@ -14741,7 +14741,7 @@ class ir extends He {
     b(this, "props", {});
     this.model = r.model ?? "car";
     const i = st.get(this.model);
-    this.color = r.color ?? (i == null ? void 0 : i.defaultColor) ?? "#38bdf8", this.secondaryColor = r.secondaryColor ?? (i == null ? void 0 : i.defaultSecondaryColor) ?? "#94a3b8", r.scale !== void 0 && (Array.isArray(r.scale) ? (this.scaleX = r.scale[0], this.scaleY = r.scale[1]) : (this.scaleX = r.scale, this.scaleY = r.scale)), r.scaleX !== void 0 && (this.scaleX = r.scaleX), r.scaleY !== void 0 && (this.scaleY = r.scaleY), r.flipX !== void 0 && (this.flipX = r.flipX), r.flipY !== void 0 && (this.flipY = r.flipY), r.wireframe !== void 0 && (this.wireframe = r.wireframe), r.opacity !== void 0 && (this.opacity = r.opacity);
+    this.color = r.color ?? (i == null ? void 0 : i.defaultColor) ?? "#38bdf8", this.secondaryColor = r.secondaryColor ?? (i == null ? void 0 : i.defaultSecondaryColor) ?? "#94a3b8", r.scale !== void 0 && (Array.isArray(r.scale) ? (this.scaleX = r.scale[0], this.scaleY = r.scale[1]) : (this.scaleX = r.scale, this.scaleY = r.scale)), r.scaleX !== void 0 && (this.scaleX = r.scaleX), r.scaleY !== void 0 && (this.scaleY = r.scaleY), r.flipX !== void 0 && (this.flipX = r.flipX), r.flipY !== void 0 && (this.flipY = r.flipY), r.wireframe !== void 0 && (this.wireframe = r.wireframe), r.opacity !== void 0 && (this.opacity = r.opacity), r.props && typeof r.props == "object" && Object.assign(this.props, r.props);
     const a = /* @__PURE__ */ new Set([
       "model",
       "scale",
@@ -14755,7 +14755,8 @@ class ir extends He {
       "flipY",
       "wireframe",
       "opacity",
-      "visible"
+      "visible",
+      "props"
     ]);
     for (const [n, o] of Object.entries(r))
       a.has(n) || (this.props[n] = o);

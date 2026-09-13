@@ -47,9 +47,12 @@ export class Asset extends Primitive {
     if (options.opacity !== undefined) this.opacity = options.opacity;
 
     // Collect model-specific options into props
+    if (options.props && typeof options.props === 'object') {
+      Object.assign(this.props, options.props);
+    }
     const knownKeys = new Set([
       'model', 'scale', 'scaleX', 'scaleY', 'color', 'secondaryColor',
-      'strokeColor', 'strokeWidth', 'flipX', 'flipY', 'wireframe', 'opacity', 'visible'
+      'strokeColor', 'strokeWidth', 'flipX', 'flipY', 'wireframe', 'opacity', 'visible', 'props'
     ]);
     for (const [key, val] of Object.entries(options)) {
       if (!knownKeys.has(key)) {
